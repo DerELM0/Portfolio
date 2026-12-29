@@ -116,7 +116,7 @@
   const zocken = an => { document.documentElement.classList.toggle('zockt', an); drumherum.forEach(x => x.inert = an); $('ton').hidden = $('zurueck').hidden = !an; };
   const rein = () => {
     if (!document.documentElement.classList.contains('zockt')) {
-      const geist = $('intro').cloneNode(true); geist.querySelectorAll('[id]').forEach(x => x.removeAttribute('id')); geist.classList.add('geist'); geist.inert = true; $('start').append(geist); setTimeout(() => geist.remove(), 700);
+      const ort = $('intro').getBoundingClientRect(), geist = $('intro').cloneNode(true); geist.style.cssText = `top:${ort.top}px;left:${ort.left}px;width:${ort.width}px;translate:none`; geist.querySelectorAll('[id]').forEach(x => x.removeAttribute('id')); geist.classList.add('geist'); geist.inert = true; $('start').append(geist); setTimeout(() => geist.remove(), 700);
       scrollTo({ top: 0, behavior: 'instant' });
     }
     zocken(true); intro(false);

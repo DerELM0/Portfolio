@@ -184,7 +184,6 @@ dialog.spielt{width:min(1280px,calc(100% - 24px))}.spielt .buehne{height:calc(10
 @media(max-width:640px){#formen{gap:6px}#formen button{--k:1;padding:3px 5px 5px;font-size:15px}}
 
 /* Bestenliste */
-#pokal{position:absolute;top:18px;right:var(--rand);z-index:1;min-height:44px;padding:6px 16px}
 #eintrag{display:flex;flex-wrap:wrap;align-items:center;gap:10px;width:fit-content;max-width:100%;margin:0 0 18px;padding:12px 14px;background:var(--tafel);border:3px solid var(--rahmen);border-radius:8px}
 #eintrag label{flex:1 0 100%;font-weight:800;color:var(--gold)}
 #kuerzel{width:5.2em;height:46px;padding:0 0 0 .3em;border:2px solid var(--rahmen);border-radius:6px;background:var(--papier);color:var(--tinte);font-size:28px;letter-spacing:.3em;text-align:center;text-transform:uppercase}
@@ -194,7 +193,7 @@ dialog.spielt{width:min(1280px,calc(100% - 24px))}.spielt .buehne{height:calc(10
 #plaetze li{display:grid;grid-template-columns:2.2em 1fr auto;align-items:center;gap:10px;padding:5px 8px;border-bottom:1.5px solid #dcc48f;font-weight:700;font-variant-numeric:lining-nums tabular-nums}
 #plaetze b{font-size:24px;line-height:1.3;letter-spacing:.16em}#plaetze .neu{background:#f6c65b;border-radius:4px}
 #lhinweis{padding:8px 32px 22px;font-size:16px}
-@media(max-width:640px){#pokal{top:10px}#intro{top:62px}}
+@media(max-width:640px){#intro{top:24px}}
 #intro{align-items:start}#eintrag{width:min(350px,100%)}
 @media(max-width:640px){#intro .foto{align-self:center}#intro .mehr>.knopf,#intro #los{padding-inline:11px;font-size:16px}#intro .knopf{margin-left:5px}}
 
@@ -207,7 +206,6 @@ header{transition:opacity .45s}
 .zockt header{opacity:0;pointer-events:none}
 .zockt #start{position:fixed;inset:0;height:100vh;height:100dvh;z-index:4}
 .zockt #szene{touch-action:none}
-.zockt #intro.geist{top:calc(60px + clamp(28px,7vh,76px))}
 .zockt #intro:not(.geist){top:50%;left:50%;transform:translate(-50%,-50%);display:block;width:min(480px,calc(100% - 32px));max-height:calc(100% - 24px);overflow:auto;padding:22px 26px 24px;background:var(--tafel);border:4px solid var(--rahmen);border-radius:10px;box-shadow:0 14px 40px rgba(8,10,30,.6)}
 .zockt #intro[hidden]{display:none!important}
 .zockt #intro:not(.geist) .foto,.zockt #intro:not(.geist) h1,.zockt #intro:not(.geist) a.knopf{display:none}
@@ -216,17 +214,22 @@ header{transition:opacity .45s}
 #regler{writing-mode:vertical-lr;direction:rtl;width:26px;height:118px;margin:0;accent-color:var(--gold);cursor:pointer;touch-action:none}
 #stumm{min-height:40px;width:42px;padding:0;border:0;background:none;box-shadow:none;color:var(--gold)}
 #ton .aus,#ton.leise .an{display:none}#ton.leise .aus{display:inline}
-@media(max-width:640px){.zockt #intro.geist{top:122px}#ton{top:72px}#regler{height:96px}}
-@media(max-height:480px){#ton{top:66px;padding-top:8px}#regler{height:70px}#formen{bottom:4px}#formen button{--k:.6;flex-direction:row;gap:4px;padding:2px 8px;font-size:15px}#formen button[aria-pressed=true]{transform:none}.zockt #intro:not(.geist){left:42%;padding:12px 20px 14px}.zockt #intro:not(.geist) p{margin-bottom:12px}#start>#intro:not(.geist){top:64px}.zockt #start>#intro:not(.geist){top:50%}}
+@media(max-width:640px){#ton{top:72px}#regler{height:96px}}
+@media(max-height:480px){#ton{top:66px;padding-top:8px}#regler{height:70px}#formen{bottom:4px}#formen button{--k:.6;flex-direction:row;gap:4px;padding:2px 8px;font-size:15px}#formen button[aria-pressed=true]{transform:none}.zockt #intro:not(.geist){left:42%;padding:12px 20px 14px}.zockt #intro:not(.geist) p{margin-bottom:12px}}
 @media(prefers-reduced-motion:reduce){header{transition:none}#intro.geist{display:none}}
-/* Das Minispiel steht als eigener Kasten unter dem Weg zu den Projekten */
-#intro #hin{margin-left:0}
-#probe{grid-column:1/-1;display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:2px 18px;margin-top:18px;padding:8px 14px 10px;background:rgba(16,32,30,.88);border:2px solid var(--rahmen);border-radius:8px}
-#probe h2{font-size:27px;color:var(--gold)}#probe small{display:inline-block;margin-left:6px;padding:2px 8px;border-radius:4px;background:#74479a;color:#fff;font:700 14px/1.2 "Alegreya Sans",sans-serif;vertical-align:middle}
-#intro #probe p{margin:0;font-size:16px;line-height:1.35;max-width:none}#probe #los{grid-column:2;grid-row:1/3}
+/* Startbereich: links mittig Foto und Vorstellung, rechts daneben klein das Minispiel */
+#intro{width:calc(100% - 2*var(--rand));grid-template-columns:auto minmax(0,1fr) 270px;align-items:center}
+#intro #hin{margin:0}#intro .foto{grid-row:1/3}#intro h1{align-self:end}#intro .mehr{align-self:start}
+#probe{grid-column:3;grid-row:1/3;padding:14px 18px 18px;background:rgba(16,32,30,.9);border:3px solid var(--rahmen);border-radius:8px}
+#probe h2{font-size:32px;color:var(--gold)}#probe small{display:block;width:fit-content;margin-bottom:6px;padding:2px 8px;border-radius:4px;background:#74479a;color:#fff;font:700 14px/1.2 "Alegreya Sans",sans-serif}
+#intro #probe p{margin:4px 0 12px;font-size:16px;line-height:1.35;max-width:none}#probe button{width:100%}#pokal{min-height:42px;margin-top:10px;background:var(--papier)}
+@media(min-width:1001px){#intro:not(.geist){top:calc(42% - 88px);translate:0 -50%}.zockt #intro:not(.geist){translate:none}}
+@media(max-width:1000px){#intro{grid-template-columns:auto minmax(0,1fr)}#probe{grid-column:1/-1;grid-row:3;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 16px;margin-top:18px;padding:10px 14px}#intro #probe p{grid-row:2;margin:2px 0 0}#probe #los{grid-column:2;grid-row:1}#pokal{grid-column:2;grid-row:2;align-self:end}#probe h2{font-size:27px}#probe small{display:inline-block;margin:0 0 0 6px;vertical-align:middle}}
+@media(max-width:640px){#start{height:clamp(660px,calc(100svh - 30px),840px)}.zockt main{padding-top:clamp(660px,calc(100svh - 30px),840px)}#intro .foto{grid-row:1}#intro h1{align-self:center}#intro .mehr>p:first-child{margin:10px 0 12px;font-size:18px}#probe{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px 10px;margin-top:12px}#intro #probe p{grid-column:1/-1;margin:0;font-size:15px}#probe h2{grid-column:1/-1}#probe #los{grid-column:1;grid-row:3;padding-inline:8px}#pokal{grid-column:2;grid-row:3;margin:0;min-height:46px;padding-inline:8px}}
+/* Rundenende: dieselben Knöpfe in einem Kasten in der Mitte */
 .zockt #intro:not(.geist){display:flex;flex-wrap:wrap;gap:10px}.zockt #intro:not(.geist) .mehr,.zockt #intro:not(.geist) #probe{display:contents}
 .zockt #intro:not(.geist) #probe h2,.zockt #intro:not(.geist) #probe p{display:none}
-.zockt #intro:not(.geist) .mehr>p{flex:1 0 100%;margin-bottom:6px}.zockt #intro:not(.geist) #eintrag{order:1;margin:0 0 6px}
-.zockt #intro:not(.geist) #los{order:2}.zockt #intro:not(.geist) a.knopf{display:inline-flex;order:3;margin:0;background:var(--papier)}.zockt #intro:not(.geist) #zurueck{order:4;margin:0}
-@media(max-width:640px){#start{height:clamp(660px,calc(100svh - 30px),840px)}.zockt main{padding-top:clamp(660px,calc(100svh - 30px),840px)}#probe{gap:6px 10px;margin-top:12px;padding:8px 12px}#intro .mehr>p:first-child{margin:10px 0 12px;font-size:18px}#intro #probe p{grid-column:1/-1;font-size:15px}#probe #los{grid-row:1;padding-inline:12px}.zockt #intro:not(.geist){top:60%}}
-@media(max-width:640px){#probe small{margin-left:0}}
+.zockt #intro:not(.geist) .mehr>p{flex:1 0 100%;margin:0 0 6px}.zockt #intro:not(.geist) #eintrag{order:1;margin:0 0 6px}
+.zockt #intro:not(.geist) button,.zockt #intro:not(.geist) a.knopf{width:auto;margin:0;min-height:46px}
+.zockt #intro:not(.geist) #los{order:2}.zockt #intro:not(.geist) a.knopf{display:inline-flex;order:3;background:var(--papier)}.zockt #intro:not(.geist) #pokal{order:4}.zockt #intro:not(.geist) #zurueck{order:5}
+@media(max-width:640px){.zockt #intro:not(.geist){top:60%}}
