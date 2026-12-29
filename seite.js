@@ -126,7 +126,7 @@
   const rang = bestenliste(D.bestenliste), tafel = $('liste');
   let runde = 0, neu = null;
   const anbieten = async n => {
-    const r = ++runde; let l; try { l = await rang.laden(); } catch { return; }
+    const r = ++runde; if (!n) return; let l; try { l = await rang.laden(); } catch { return; }
     if (r !== runde || spiel.laeuft || !rang.reicht(l, n)) return;
     $('eintrag').hidden = false; $('hinweis').textContent = ''; $('eintrag').dataset.punkte = n; $('kuerzel').focus({ preventScroll: true }); $('kuerzel').select();
   };
@@ -134,7 +134,7 @@
     const zeile = (x, i) => `<li${neu && x && x.name === neu.name && x.punkte === neu.punkte ? ' class="neu"' : ''}><span>${i + 1}.</span><b class="pixel">${x ? e(x.name) : '---'}</b><span>${x ? x.punkte + (x.punkte === 1 ? ' Kristall' : ' Kristalle') : ''}</span></li>`;
     const fuellen = l => $('plaetze').innerHTML = Array.from({ length: 10 }, (_, i) => zeile(l[i], i)).join('');
     fuellen([]); $('lhinweis').textContent = rang.gemeinsam ? 'Wird geladen …' : ''; if (!tafel.open) tafel.showModal();
-    try { const l = await rang.laden(); fuellen(l); $('lhinweis').textContent = (l.length ? '' : 'Noch ist alles frei. Hol dir Platz 1! ') + (rang.gemeinsam ? '' : 'Diese Liste gilt für deinen Browser.'); }
+    try { const l = await rang.laden(); fuellen(l); $('lhinweis').textContent = (l.length ? '' : 'Noch ist alles frei. Hol dir Platz 1! ') + (rang.gemeinsam ? 'Einträge sind für alle sichtbar.' : 'Diese Liste gilt für deinen Browser.'); }
     catch { $('lhinweis').textContent = 'Die Bestenliste ist gerade nicht erreichbar.'; }
   };
   $('pokal').onclick = zeigen;
