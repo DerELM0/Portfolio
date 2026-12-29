@@ -281,14 +281,14 @@ const INHALT = {
     { bereich: 'Ausbildung', zeit: '2016 bis 2020', quest: 'Rang 2', titel: 'B.A. Medienwissenschaft und Medienpraxis', ort: 'Universität Bayreuth', text: 'Zeugnis ausgestellt im Januar 2022' },
     { bereich: 'Ausbildung', zeit: '2007 bis 2016', quest: 'Rang 1', titel: 'Abitur', ort: 'Albert-Schweitzer-Gymnasium Ruhla', text: '' }
   ],
-  // Zeugnisse als Bilder. Privatanschrift, Geburtsdaten, Unterschriften und Bankdaten sind geschwärzt.
+  // Zeugnisse als Bilder. Privatanschrift, Unterschriften und Bankdaten sind geschwärzt.
   zeugnisse: [
-    { titel: 'Master', von: 'Universität Bayreuth, 2025', seiten: ['zeugnisse/master.webp'] },
-    { titel: 'Bachelor', von: 'Universität Bayreuth, 2022', seiten: ['zeugnisse/bachelor.webp'] },
-    { titel: 'Arbeitszeugnis', von: 'Well Done Games, 2024', seiten: ['zeugnisse/well-done-games.webp'] },
-    { titel: 'Arbeitszeugnis', von: 'OPS, 2025', seiten: ['zeugnisse/ops.webp'] },
-    { titel: 'Praktikumszeugnis', von: 'Computec Media, 2020', seiten: ['zeugnisse/computec.webp'] },
-    { titel: 'Abitur', von: 'Gymnasium Ruhla, 2016', seiten: ['zeugnisse/abitur-1.webp', 'zeugnisse/abitur-2.webp', 'zeugnisse/abitur-3.webp'] }
+    { titel: 'Master', von: 'Universität Bayreuth, 2025', seiten: ['zeugnisse/master.webp?v=2'] },
+    { titel: 'Bachelor', von: 'Universität Bayreuth, 2022', seiten: ['zeugnisse/bachelor.webp?v=2'] },
+    { titel: 'Arbeitszeugnis', von: 'Well Done Games, 2024', seiten: ['zeugnisse/well-done-games.webp?v=2'] },
+    { titel: 'Arbeitszeugnis', von: 'OPS, 2025', seiten: ['zeugnisse/ops.webp?v=2'] },
+    { titel: 'Praktikumszeugnis', von: 'Computec Media, 2020', seiten: ['zeugnisse/computec.webp?v=2'] },
+    { titel: 'Abitur', von: 'Gymnasium Ruhla, 2016', seiten: ['zeugnisse/abitur-1.webp?v=2', 'zeugnisse/abitur-2.webp?v=2', 'zeugnisse/abitur-3.webp?v=2'] }
   ],
   // Charakterbogen. Seltenheit: gewoehnlich, ungewoehnlich, selten, episch, legendaer
   geboren: '18.09.1996',
