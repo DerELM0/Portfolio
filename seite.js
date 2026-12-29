@@ -164,6 +164,7 @@
     knopf.disabled = false;
   };
   $('los').onclick = () => { runde++; $('los').blur(); rein(); klang.start(); spiel.start(); };
+  $('hin').onclick = raus;
   $('stopp').onclick = $('zurueck').onclick = () => { raus(); $('los').focus({ preventScroll: true }); };
   const tonbild = () => { const v = Math.round(klang.laut * 100); $('regler').value = v; $('regler').setAttribute('aria-valuetext', v + ' Prozent'); $('ton').classList.toggle('leise', !v); $('stumm').setAttribute('aria-label', v ? 'Ton ausschalten' : 'Ton einschalten'); };
   $('regler').oninput = ev => { klang.laut = ev.target.value / 100; tonbild(); };

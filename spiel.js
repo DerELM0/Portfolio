@@ -229,7 +229,7 @@ function abendlauf(canvas, { ende = () => {}, punkte = () => {}, form: form_ = (
     const b = G - fig.y + 3 * s;
     if (fig.form === 'druide' && fig.luft) zelle(0, 1, px, b); else zelle(fig.nass ? 5 : FORMEN[fig.form].zeile, fig.luft && fig.form !== 'vogel' ? 0 : n, px, b);
   };
-  const figX = () => laeuft ? Math.min(W * (W < 700 ? 0.31 : 0.22), 220) : W * (W < 700 ? 0.27 : 0.6);
+  const figX = () => laeuft ? Math.min(W * (W < 700 ? 0.31 : 0.22), 220) : W * (W < 700 ? 0.27 : W < 1100 ? 0.6 : 0.66);
   const stern = (px, y) => {
     c.save(); c.translate(px, y); c.scale(s, s);
     for (const [k, f] of [[-1, '#d6fff0'], [1, '#2fcf9c']]) { c.fillStyle = f; c.beginPath(); c.moveTo(0, -15); c.lineTo(k * 11, 0); c.lineTo(0, 15); c.fill(); }
