@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="de"><head><meta charset="utf-8">
 <title>Elmos Portfolio</title>
-<meta name="claude:search" content="Persönliche Portfolio-Webseite auf Deutsch mit spielbarem Laufspiel im Kopfbereich, Projektgalerie, Lebenslauf und Kontakt. Projekte lassen sich filtern, öffnen, spielen und herunterladen. Illustrierter Sonnenuntergang in Koralle und Pflaume. Entwurf.">
+<meta name="claude:search" content="Persönliche Portfolio-Webseite auf Deutsch im Fantasy-Look: Stadt in der Dämmerung mit Laufspiel, Projektkarten wie Item-Karten, Charakterbogen, Questlog und wachsende Ranken.">
 <meta name="description" content="Projekte, Portfolio und Lebenslauf von Elmo.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="stil.css"></head><body>
@@ -11,24 +11,31 @@
 </header>
 <main>
   <section id="start">
-    <canvas id="szene" role="img" aria-label="Ein kleiner Roboter mit grünem Schal läuft vor einer großen Abendsonne durch hügelige Landschaft"></canvas>
+    <canvas id="szene" role="img" aria-label="Ein Druide mit Geweih und Stab und seine Tiergestalten vor einer Fachwerkstadt in der Abenddämmerung"></canvas>
     <div id="intro">
-      <h1>Hallo, ich bin Elmo.</h1>
-      <p>Ich bin Game Designer. Hier kannst du meine Projekte ansehen, herunterladen und spielen. Oder du läufst erst mal eine Runde.</p>
-      <button id="los">Spiel starten</button>
-      <a class="knopf zwei" href="#projekte">Projekte ansehen</a>
+      <img class="foto" src="bilder/figur/portrait.webp" alt="Porträt von Michael Leibner" width="336" height="350">
+      <h1>Michael „ELMO“ Leibner</h1>
+      <div class="mehr">
+        <p>Ich bin Game Designer, Spielewissenschaftler und Nerd. Hier kannst du meine Projekte ansehen, herunterladen und spielen.</p>
+        <button id="los">Spiel starten</button>
+        <a class="knopf zwei" href="#projekte">Projekte ansehen</a>
+      </div>
     </div>
-    <div id="hud" hidden><strong id="punkte"></strong><span>Leertaste oder Tippen</span><button id="stopp">Beenden</button></div>
+    <div id="hud" hidden><strong id="punkte"></strong><span>Springen: Leertaste oder Tippen</span><button id="stopp">Beenden</button></div>
+    <div id="formen" role="group" aria-label="Verwandeln" hidden></div>
   </section>
 
   <section id="projekte" class="band">
-    <div class="kopf"><h2>Projekte</h2><div id="filter" role="group" aria-label="Projekte filtern"></div></div>
+    <div class="kopf"><h2>Projekte</h2></div>
+    <div id="haupt"></div>
+    <div id="filter" role="group" aria-label="Projekte filtern"></div>
     <div id="galerie"></div>
   </section>
 
-  <section id="lebenslauf" class="band">
-    <div class="kopf"><div><h2>Lebenslauf</h2><p class="name">Michael Leibner</p></div><span id="pdf"></span></div>
-    <div class="cv"><div id="stationen"></div><aside id="kenntnisse"></aside></div>
+  <section id="lebenslauf" class="band hell">
+    <div class="kopf"><div><h2>Lebenslauf</h2><p class="name">Michael Leibner</p><p id="geboren"></p></div><span id="pdf"></span></div>
+    <div id="bogen" class="fenster"></div>
+    <div id="stationen"></div>
     <h3 class="zwischen">Zeugnisse</h3>
     <div id="zeugnisse"></div>
   </section>
@@ -38,11 +45,12 @@
     <div id="wege"></div>
   </section>
 </main>
-<footer class="band"><span>Michael „Elmo“ Leibner</span><span><a href="impressum.html">Impressum</a> <a href="datenschutz.html">Datenschutz</a></span></footer>
+<footer class="band"><span>Michael „ELMO“ Leibner</span><span><a href="impressum.html">Impressum</a> <a href="datenschutz.html">Datenschutz</a> <a href="credits.html">Credits</a></span></footer>
 
-<dialog id="detail" aria-labelledby="dtitel"><div id="dinhalt"></div></dialog>
+<dialog id="detail" class="hell" aria-labelledby="dtitel"><div id="dinhalt"></div></dialog>
 <script src="inhalt.js"></script>
 <script src="motive.js"></script>
 <script src="spiel.js"></script>
 <script src="seite.js"></script>
+<script src="ranken.js"></script>
 </body></html>
