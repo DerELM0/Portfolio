@@ -17,10 +17,17 @@
       <h1>Michael „ELMO“ Leibner</h1>
       <div class="mehr">
         <p>Ich bin Game Designer, Spielewissenschaftler und Nerd. Hier kannst du meine Projekte ansehen, herunterladen und spielen.</p>
+        <form id="eintrag" hidden>
+          <label for="kuerzel">Bestenliste! Deine drei Buchstaben:</label>
+          <input id="kuerzel" class="pixel" maxlength="3" autocomplete="off" autocapitalize="characters" spellcheck="false" enterkeyhint="done" aria-describedby="hinweis">
+          <button>Eintragen</button>
+          <span id="hinweis" role="status"></span>
+        </form>
         <button id="los">Spiel starten</button>
         <a class="knopf zwei" href="#projekte">Projekte ansehen</a>
       </div>
     </div>
+    <button id="pokal"><svg viewBox="0 0 16 16" width="20" height="20" aria-hidden="true" shape-rendering="crispEdges"><path fill="currentColor" d="M4 1h8v2h3v4h-2v1h-2v2H9v2h2v2H5v-2h2v-2H5V8H3V7H1V3h3zM3 5v1h1V5zm9 0v1h1V5z"/></svg>Bestenliste</button>
     <div id="hud" hidden><strong id="punkte"></strong><span>Springen: Leertaste oder Tippen</span><button id="stopp">Beenden</button></div>
     <div id="formen" role="group" aria-label="Verwandeln" hidden></div>
   </section>
@@ -48,9 +55,15 @@
 <footer class="band"><span>Michael „ELMO“ Leibner</span><span><a href="impressum.html">Impressum</a> <a href="datenschutz.html">Datenschutz</a> <a href="credits.html">Credits</a></span></footer>
 
 <dialog id="detail" class="hell" aria-labelledby="dtitel"><div id="dinhalt"></div></dialog>
+<dialog id="liste" class="hell" aria-labelledby="ltitel">
+  <div class="titel"><h2 id="ltitel">Bestenliste</h2><button class="zu" autofocus>Schließen</button></div>
+  <ol id="plaetze"></ol>
+  <p id="lhinweis"></p>
+</dialog>
 <script src="inhalt.js"></script>
 <script src="motive.js"></script>
 <script src="spiel.js"></script>
+<script src="bestenliste.js"></script>
 <script src="seite.js"></script>
 <script src="ranken.js"></script>
 </body></html>

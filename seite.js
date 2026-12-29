@@ -110,7 +110,7 @@
     + (D.github ? link(D.github, 'GitHub', 'repo') + link(D.projekte.find(p => p.youtube)?.youtube, 'YouTube', 'youtube') + link(D.projekte.find(p => p.spotify)?.spotify, 'Podcast', 'spotify') : '<span class="offen">GitHub-Profil folgt</span>');
 
   // Spiel im Kopfbereich
-  const intro = an => { $('intro').hidden = !an; $('hud').hidden = $('formen').hidden = an; };
+  const intro = an => { $('intro').hidden = !an; $('hud').hidden = $('formen').hidden = an; $('pokal').hidden = !an; $('eintrag').hidden = true; };
   const TIERE = [['stier', 'Stier', 'bricht durch Mauern'], ['vogel', 'Falke', 'fliegt über Dornen'], ['otter', 'Otter', 'schwimmt durch Flüsse'], ['maulwurf', 'Maulwurf', 'gräbt sich unter Banntore']];
   const TIPP = { pilz: 'Über Pilze musst du springen.', mauer: 'Rote Mauern durchbricht der Stier (1).', dorn: 'Über Dornen fliegt der Falke (2).', fluss: 'Unter der Brücke schwimmt nur der Otter durch (3).', bann: 'Unter dem Banntor gräbt sich der Maulwurf durch (4).' };
   $('formen').innerHTML = TIERE.map(([id, name, was], i) => `<button data-form="${id}" aria-pressed="false" title="${name} ${was}"><i></i><span><b>${i + 1}</b> ${name}</span></button>`).join('');
@@ -119,13 +119,43 @@
   const spiel = abendlauf($('szene'), {
     punkte: n => $('punkte').textContent = n + (n === 1 ? ' Kristall' : ' Kristalle'),
     form: f => $('formen').querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', b.dataset.form === f)),
-    ende: (n, grund) => { intro(true); $('intro').querySelector('p').textContent = `${n} ${n === 1 ? 'Kristall' : 'Kristalle'} gesammelt. ${TIPP[grund] || ''} Noch eine Runde?`; $('los').textContent = 'Nochmal spielen'; $('los').focus({ preventScroll: true }); }
+    ende: (n, grund) => { intro(true); $('intro').querySelector('p').textContent = `${n} ${n === 1 ? 'Kristall' : 'Kristalle'} gesammelt. ${TIPP[grund] || ''} Noch eine Runde?`; $('los').textContent = 'Nochmal spielen'; $('los').focus({ preventScroll: true }); anbieten(n); }
   });
-  $('los').onclick = () => { $('los').blur(); intro(false); spiel.start(); };
+
+  // Bestenliste: nach einer guten Runde drei Buchstaben eintragen, ansehen über den Pokal
+  const rang = bestenliste(D.bestenliste), tafel = $('liste');
+  let runde = 0, neu = null;
+  const anbieten = async n => {
+    const r = ++runde; let l; try { l = await rang.laden(); } catch { return; }
+    if (r !== runde || spiel.laeuft || !rang.reicht(l, n)) return;
+    $('eintrag').hidden = false; $('hinweis').textContent = ''; $('eintrag').dataset.punkte = n; $('kuerzel').focus({ preventScroll: true }); $('kuerzel').select();
+  };
+  const zeigen = async () => {
+    const zeile = (x, i) => `<li${neu && x && x.name === neu.name && x.punkte === neu.punkte ? ' class="neu"' : ''}><span>${i + 1}.</span><b class="pixel">${x ? e(x.name) : '---'}</b><span>${x ? x.punkte + (x.punkte === 1 ? ' Kristall' : ' Kristalle') : ''}</span></li>`;
+    const fuellen = l => $('plaetze').innerHTML = Array.from({ length: 10 }, (_, i) => zeile(l[i], i)).join('');
+    fuellen([]); $('lhinweis').textContent = rang.gemeinsam ? 'Wird geladen …' : ''; if (!tafel.open) tafel.showModal();
+    try { const l = await rang.laden(); fuellen(l); $('lhinweis').textContent = (l.length ? '' : 'Noch ist alles frei. Hol dir Platz 1! ') + (rang.gemeinsam ? '' : 'Diese Liste gilt für deinen Browser.'); }
+    catch { $('lhinweis').textContent = 'Die Bestenliste ist gerade nicht erreichbar.'; }
+  };
+  $('pokal').onclick = zeigen;
+  tafel.querySelector('.zu').onclick = () => tafel.close();
+  tafel.onclick = ev => { if (ev.target === tafel) tafel.close(); };
+  tafel.onclose = () => { neu = null; };
+  $('kuerzel').oninput = ev => { ev.target.value = ev.target.value.toUpperCase().replace(/[^A-Z]/g, ''); };
+  $('eintrag').onsubmit = async ev => {
+    ev.preventDefault();
+    const name = $('kuerzel').value, n = +$('eintrag').dataset.punkte, knopf = $('eintrag').querySelector('button'), fehler = rang.pruefen(name);
+    $('hinweis').textContent = fehler; if (fehler) return $('kuerzel').focus();
+    knopf.disabled = true;
+    try { await rang.eintragen(name, n); neu = { name, punkte: n }; $('eintrag').hidden = true; zeigen(); }
+    catch { $('hinweis').textContent = 'Das hat nicht geklappt. Versuch es bitte noch einmal.'; }
+    knopf.disabled = false;
+  };
+  $('los').onclick = () => { runde++; $('los').blur(); intro(false); spiel.start(); };
   $('stopp').onclick = () => { spiel.stopp(); intro(true); };
   $('szene').onpointerdown = () => spiel.springen();
   addEventListener('keydown', ev => {
-    if (!spiel.laeuft || dlg.open) return;
+    if (!spiel.laeuft || dlg.open || tafel.open) return;
     if (['Space', 'ArrowUp', 'KeyW'].includes(ev.code) && ev.target.id !== 'stopp') { ev.preventDefault(); if (!ev.repeat) spiel.springen(); }
     const tier = /^(?:Digit|Numpad)([1-4])$/.exec(ev.code); if (tier && !ev.repeat) spiel.verwandeln(TIERE[tier[1] - 1][0]);
     if (ev.code === 'Escape') $('stopp').click();

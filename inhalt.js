@@ -30,6 +30,7 @@ const INHALT = {
   email: 'michael.leibner@web.de',
   github: 'https://github.com/DerELM0',
   lebenslaufPdf: 'Lebenslauf-Michael-Leibner.pdf',
+  bestenliste: '', // Adresse der gemeinsamen Bestenliste. Leer: jeder Browser hat seine eigene.
 
   projekte: [
     {
