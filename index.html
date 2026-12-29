@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="de"><head><meta charset="utf-8">
+<title>Elmos Portfolio</title>
+<meta name="claude:search" content="Persönliche Portfolio-Webseite auf Deutsch mit spielbarem Laufspiel im Kopfbereich, Projektgalerie, Lebenslauf und Kontakt. Projekte lassen sich filtern, öffnen, spielen und herunterladen. Illustrierter Sonnenuntergang in Koralle und Pflaume. Entwurf.">
+<meta name="description" content="Projekte, Portfolio und Lebenslauf von Elmo.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="stil.css"></head><body>
+<header>
+  <a class="marke" href="#start">Elmo</a>
+  <nav aria-label="Hauptmenü"><a href="#projekte">Projekte</a><a href="#lebenslauf">Lebenslauf</a><a href="#kontakt">Kontakt</a></nav>
+</header>
+<main>
+  <section id="start">
+    <canvas id="szene" role="img" aria-label="Ein kleiner Roboter mit grünem Schal läuft vor einer großen Abendsonne durch hügelige Landschaft"></canvas>
+    <div id="intro">
+      <h1>Hallo, ich bin Elmo.</h1>
+      <p>Ich bin Game Designer. Hier kannst du meine Projekte ansehen, herunterladen und spielen. Oder du läufst erst mal eine Runde.</p>
+      <button id="los">Spiel starten</button>
+      <a class="knopf zwei" href="#projekte">Projekte ansehen</a>
+    </div>
+    <div id="hud" hidden><strong id="punkte"></strong><span>Leertaste oder Tippen</span><button id="stopp">Beenden</button></div>
+  </section>
+
+  <section id="projekte" class="band">
+    <div class="kopf"><h2>Projekte</h2><div id="filter" role="group" aria-label="Projekte filtern"></div></div>
+    <div id="galerie"></div>
+  </section>
+
+  <section id="lebenslauf" class="band">
+    <div class="kopf"><div><h2>Lebenslauf</h2><p class="name">Michael Leibner</p></div><span id="pdf"></span></div>
+    <div class="cv"><div id="stationen"></div><aside id="kenntnisse"></aside></div>
+    <h3 class="zwischen">Zeugnisse</h3>
+    <div id="zeugnisse"></div>
+  </section>
+
+  <section id="kontakt" class="band">
+    <h2>Schreib mir</h2>
+    <div id="wege"></div>
+  </section>
+</main>
+<footer class="band"><span>Michael „Elmo“ Leibner</span><span><a href="impressum.html">Impressum</a> <a href="datenschutz.html">Datenschutz</a></span></footer>
+
+<dialog id="detail" aria-labelledby="dtitel"><div id="dinhalt"></div></dialog>
+<script src="inhalt.js"></script>
+<script src="motive.js"></script>
+<script src="spiel.js"></script>
+<script src="seite.js"></script>
+</body></html>

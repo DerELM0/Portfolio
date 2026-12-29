@@ -1,0 +1,113 @@
+/* Schriften liegen lokal, damit keine Besucherdaten an Google gehen. */
+@font-face{font-family:Unbounded;src:url(schriften/unbounded-latin-wght-normal.woff2) format("woff2");font-weight:200 900;font-display:swap}
+@font-face{font-family:Figtree;src:url(schriften/figtree-latin-wght-normal.woff2) format("woff2");font-weight:300 900;font-display:swap}
+:root{--nacht:#2d0f2b;--pflaume:#451039;--beere:#a92f63;--koralle:#ff7a5f;--licht:#ffe6ad;--rosa:#ffded4;--mint:#6ff2c4;--weiss:#fff8f4}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html{scroll-behavior:smooth;scroll-padding-top:64px}
+body{color-scheme:light;margin:0;background:var(--nacht);color:var(--nacht);font:17px/1.55 Figtree,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,.marke{font-family:Unbounded,system-ui,sans-serif;font-weight:800;line-height:1.08;margin:0;text-wrap:balance}
+h2{font-size:clamp(30px,4.6vw,50px)}p{margin:0}
+a{color:inherit}
+button,.knopf{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:10px 22px;border:0;border-radius:24px;background:var(--nacht);color:var(--weiss);font:700 16px/1.2 Figtree,system-ui,sans-serif;text-decoration:none;cursor:pointer}
+.zwei{background:var(--weiss);color:var(--nacht)}
+button:hover,.knopf:hover{background:var(--beere);color:#fff}
+:focus-visible{outline:3px solid var(--mint);outline-offset:3px;box-shadow:0 0 0 3px var(--nacht)}
+.band{padding:clamp(56px,8vw,104px) max(5vw,18px,calc((100vw - 1240px)/2))}
+.offen{display:inline-block;padding:2px 10px;border:1.5px dashed currentColor;border-radius:14px;font-size:14px;font-weight:600}
+
+header{position:sticky;top:0;z-index:5;display:flex;justify-content:space-between;align-items:center;gap:12px;height:60px;padding:0 max(5vw,18px,calc((100vw - 1240px)/2));background:var(--nacht);color:var(--weiss)}
+.marke{font-size:20px;text-decoration:none}
+nav{display:flex;gap:clamp(12px,3vw,32px)}
+nav a{display:grid;place-items:center;min-height:44px;text-decoration:none;font-weight:600;font-size:16px}
+nav a:hover{color:var(--mint)}
+
+#start{position:relative;height:clamp(540px,calc(100svh - 60px),820px)}
+#szene{position:absolute;inset:0;width:100%;height:100%;touch-action:manipulation}
+#intro{position:absolute;top:clamp(32px,9vh,96px);left:max(5vw,18px,calc((100vw - 1240px)/2));width:min(500px,calc(100% - 36px))}
+h1{font-size:clamp(34px,5vw,52px)}
+#intro p{margin:18px 0 24px;font-size:18px;font-weight:500;max-width:25em}
+#intro .knopf{margin-left:8px}
+#hud{position:absolute;top:18px;left:max(5vw,18px,calc((100vw - 1240px)/2));right:max(5vw,18px,calc((100vw - 1240px)/2));display:flex;align-items:center;gap:18px;font-weight:600}
+#hud strong{font:800 20px Unbounded,sans-serif}#hud button{margin-left:auto}
+
+#projekte{background:var(--nacht);color:var(--weiss)}
+.kopf{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:end;gap:20px;margin-bottom:36px}
+#filter{display:flex;flex-wrap:wrap;gap:8px}
+#filter button{min-height:44px;padding:8px 18px;background:var(--pflaume)}
+#filter button:hover{background:var(--beere)}
+#filter [aria-pressed=true]{background:var(--mint);color:var(--nacht)}
+#galerie{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:40px 24px}
+.karte{color:inherit;text-decoration:none;display:flex;flex-direction:column}
+.karte.voll{grid-column:1/-1}.karte.doppelt{grid-column:span 2}
+.karte.voll .cover{height:clamp(220px,36vw,470px)}.karte.voll h3{font-size:clamp(22px,3vw,32px)}
+.cover{position:relative;height:clamp(210px,25vw,330px);border-radius:18px;overflow:hidden;background:var(--pflaume)}
+.cover img,.cover svg{display:block;width:100%;height:100%;object-fit:cover;transition:transform .35s}
+.karte:hover img,.karte:hover svg{transform:scale(1.04)}
+.karte h3{font-size:20px;margin:18px 0 6px}
+.zeit{font-size:15px;color:#ffc08f;font-weight:600}.name{font-size:20px;font-weight:600;margin-top:8px}.rolle{margin-top:16px!important}
+.karte p{color:#e9cfdb}
+.karte small{margin-top:8px;font-size:15px;font-weight:700;color:var(--mint)}
+
+#lebenslauf{background:var(--rosa)}
+.cv{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:clamp(32px,5vw,72px);align-items:start}
+#stationen h3{font-size:20px;margin:0 0 4px}
+.station{display:grid;grid-template-columns:150px minmax(0,1fr);gap:4px 24px;padding:22px 0;border-top:2px solid var(--nacht)}
+.station h4{margin:0;font-size:20px;line-height:1.25}.station b{font-weight:600;color:#8a1f4d}
+.gruppe+.gruppe{margin-top:36px}.gruppe h3{padding-bottom:14px}
+aside{background:var(--koralle);border-radius:18px;padding:28px}
+aside h3{font-size:17px;margin-bottom:10px}aside div+div{margin-top:26px}
+aside ul{display:flex;flex-wrap:wrap;gap:6px 14px;margin:0;padding:0;list-style:none;font-weight:600}
+
+#kontakt{background:var(--licht)}
+#wege{display:flex;flex-wrap:wrap;gap:12px;margin-top:24px;align-items:center}
+footer.band{display:flex;flex-wrap:wrap;justify-content:space-between;gap:14px;padding-block:32px;color:var(--weiss)}
+
+dialog{width:min(980px,calc(100% - 24px));max-width:none;max-height:calc(100dvh - 24px);padding:0;border:0;border-radius:20px;background:var(--weiss);color:var(--nacht);overflow:auto}
+dialog::backdrop{background:rgba(29,6,28,.78)}
+.buehne{position:relative;height:min(56vw,440px,38vh);min-height:220px;background:var(--pflaume)}
+.buehne>*{display:block;width:100%;height:100%;border:0;object-fit:cover}
+.zu{position:sticky;float:right;top:12px;margin:12px 12px -60px 0;z-index:2}
+.text{padding:28px clamp(18px,4vw,40px) 36px;clear:both}
+.text h2{font-size:clamp(24px,3.4vw,34px);margin-bottom:12px}.text p{max-width:62ch}
+.aktionen{display:flex;flex-wrap:wrap;gap:10px;margin-top:24px}
+.technik{margin-bottom:12px!important;font-weight:600;color:#8a1f4d}
+.fehlt{margin-top:22px}.fehlt ul{display:flex;flex-wrap:wrap;gap:8px;list-style:none;margin:8px 0 0;padding:0}
+
+@media(max-width:860px){
+  #galerie{grid-template-columns:repeat(2,minmax(0,1fr))}.cv{grid-template-columns:minmax(0,1fr)}
+}
+@media(max-width:560px){
+  #galerie{grid-template-columns:minmax(0,1fr)}.karte.doppelt{grid-column:auto}
+  .station{grid-template-columns:minmax(0,1fr)}nav a{font-size:15px}
+  #intro p{font-size:17px}#intro .knopf{margin-left:4px}#intro button,#intro .knopf{padding-inline:16px}#hud span{display:none}
+}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.cover *{transition:none}.karte:hover img,.karte:hover svg{transform:none}}
+.aktionen .zwei{box-shadow:inset 0 0 0 2px var(--nacht)}
+.aktionen .zwei:focus-visible{box-shadow:inset 0 0 0 2px var(--nacht),0 0 0 3px var(--nacht)}
+
+.zwischen{font-size:20px;margin:56px 0 18px}
+#zeugnisse{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:18px}
+#zeugnisse button{display:flex;flex-direction:column;align-items:flex-start;justify-content:flex-start;padding:0;border-radius:4px;background:none;color:var(--nacht);text-align:left;font-weight:500;font-size:15px}
+#zeugnisse button:hover strong{text-decoration:underline}
+#zeugnisse img{width:100%;aspect-ratio:1/1.3;object-fit:cover;object-position:top;border-radius:4px;box-shadow:0 6px 18px rgba(45,15,43,.22);margin-bottom:12px;background:#fff}
+#zeugnisse strong{font-size:16px}
+.seite{display:block;width:100%;height:auto;margin-top:20px;border:1px solid #d9c3d6}
+.reihe{display:flex;gap:8px;padding:12px clamp(18px,4vw,40px) 0;overflow-x:auto}
+.reihe button{flex:0 0 112px;height:63px;min-height:0;padding:0;border-radius:8px;overflow:hidden;opacity:.7}
+.reihe button[aria-pressed=true]{opacity:1;box-shadow:0 0 0 3px var(--beere)}.reihe{padding-block:14px 4px}
+.reihe img{width:100%;height:100%;object-fit:cover}
+dialog.spielt{width:min(1280px,calc(100% - 24px))}
+.spielt .buehne{height:calc(100dvh - 120px)}
+.spielt .zu{position:relative;float:none;display:flex;margin:10px 12px 10px auto;top:0}
+@media(max-width:860px){#zeugnisse{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:560px){#zeugnisse{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+footer a{display:inline-flex;align-items:center;min-height:44px;margin-right:18px}
+.recht{background:var(--rosa)}.recht footer{background:var(--nacht)}
+.recht main{min-height:calc(100svh - 160px)}.recht main p{max-width:68ch;margin-bottom:12px}
+.recht h2{font-size:20px;margin:36px 0 10px}.recht h1{overflow-wrap:anywhere;font-size:clamp(24px,5vw,52px)}
+#wege .knopf{overflow-wrap:anywhere}
+.tags{display:flex;flex-wrap:wrap;gap:6px;list-style:none;margin:12px 0 0;padding:0}
+.tags li{padding:3px 11px;border-radius:14px;background:var(--pflaume);color:#ffd9c9;font-size:14px;font-weight:600}
+@media(max-width:860px){.karte.doppelt{grid-column:auto}}
