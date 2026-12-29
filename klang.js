@@ -55,12 +55,27 @@ function klangwerk() {
       null,
       [[[0, 77, 4], [4, 76, 2]], [[0, 74, 6]], [[0, 76, 4], [4, 72, 2]], [[0, 69, 5]], [[0, 70, 3], [3, 74, 3]], [[0, 72, 6]], [[0, 67, 3], [3, 72, 3]], [[0, 69, 5]]]]
   };
+  // Frostgipfel in A-Moll mit Spieluhr, Glutschlucht in D-Phrygisch mit Trommeln
+  const FROST = {
+    akkorde: [[45, 57, 60, 64], [41, 57, 60, 65], [36, 55, 60, 64], [43, 55, 59, 62], [45, 57, 60, 64], [38, 57, 62, 65], [40, 56, 59, 64], [45, 57, 60, 64]],
+    lieder: [
+      [[[0, 76, 3], [3, 81, 3]], [[0, 79, 2], [2, 77, 1], [3, 72, 3]], [[0, 76, 3], [3, 79, 3]], [[0, 74, 5]], [[0, 76, 3], [3, 81, 3]], [[0, 81, 2], [2, 79, 1], [3, 77, 3]], [[0, 76, 3], [3, 80, 3]], [[0, 81, 5]]],
+      null]
+  };
+  const GLUT = {
+    akkorde: [[38, 50, 57, 62], [38, 50, 57, 62], [39, 51, 58, 63], [38, 50, 57, 62], [36, 48, 55, 60], [34, 53, 58, 62], [39, 51, 58, 63], [38, 50, 57, 62]],
+    lieder: [
+      null,
+      [[[0, 62, 2], [2, 63, 1], [3, 65, 3]], [[0, 62, 5]], [[0, 67, 2], [2, 65, 1], [3, 63, 3]], [[0, 62, 5]], [[0, 67, 3], [3, 72, 3]], [[0, 70, 2], [2, 69, 1], [3, 65, 3]], [[0, 67, 2], [2, 65, 1], [3, 63, 3]], [[0, 62, 5]]]]
+  };
   const spiele = (t, n) => {
-    const S = ort ? WALD : STADT, i = n % 8, [bass, a, b, c] = S.akkorde[i], lied = S.lieder[Math.floor(n / 8) % 4];
-    zupf(bass, t, 0.5, 0.1); if (!ort) zupf(bass + 12, t + 3 * ACHTEL, 0.3, 0.1);
-    if (ort) { flaeche([a - 12, b - 12, c - 12], t, 6 * ACHTEL, 0.028); [a, b, c, b + 12, c, b].forEach((m, k) => zupf(m, t + k * ACHTEL, k ? 0.17 : 0.24, 0.6)); if (i % 2) glocke([81, 86, 84, 89][(i >> 1)], t + 2 * ACHTEL, 0.05); }
+    const S = [STADT, WALD, FROST, GLUT][ort], i = n % 8, [bass, a, b, c] = S.akkorde[i], lied = S.lieder[Math.floor(n / 8) % S.lieder.length];
+    zupf(bass, t, 0.5, 0.1); if (ort % 3 === 0) zupf(bass + 12, t + 3 * ACHTEL, 0.3, 0.1);
+    if (ort === 1) { flaeche([a - 12, b - 12, c - 12], t, 6 * ACHTEL, 0.028); [a, b, c, b + 12, c, b].forEach((m, k) => zupf(m, t + k * ACHTEL, k ? 0.17 : 0.24, 0.6)); if (i % 2) glocke([81, 86, 84, 89][(i >> 1)], t + 2 * ACHTEL, 0.05); }
+    else if (ort === 2) { flaeche([a, b, c], t, 6 * ACHTEL, 0.018); [a, b, c, b, c, b].forEach((m, k) => zupf(m, t + k * ACHTEL, k % 3 ? 0.12 : 0.2, 0.6)); [c + 12, b + 12, a + 24].forEach((m, k) => glocke(m, t + (k * 2 + 1) * ACHTEL, 0.045)); for (let k = 0; k < 6; k += 3) zisch('highpass', 8500, 8000, t + k * ACHTEL, 0.05, 0.03, musik); }
+    else if (ort === 3) { flaeche([a - 12, b - 12], t, 6 * ACHTEL, 0.035); [a, a, c, a, b, a].forEach((m, k) => zupf(m, t + k * ACHTEL, k % 3 ? 0.2 : 0.32, 0.2)); for (const [k, v] of [[0, 0.5], [2, 0.22], [3, 0.4], [5, 0.26]]) { ton('sine', 125, 44, t + k * ACHTEL, 0.24, v, musik); zisch('lowpass', 700, 200, t + k * ACHTEL, 0.08, v * 0.4, musik); } if (i % 4 === 3) zisch('bandpass', 2600, 2200, t + 4 * ACHTEL, 0.12, 0.14, musik, 0.003, 4); }
     else { [a, c, b, a, c, b].forEach((m, k) => zupf(m, t + k * ACHTEL, k % 3 ? 0.2 : 0.3)); ton('sine', 110, 52, t, 0.16, 0.34, musik); zisch('highpass', 6500, 6000, t + 3 * ACHTEL, 0.06, 0.045, musik); zisch('highpass', 7000, 7000, t + 5 * ACHTEL, 0.03, 0.025, musik); }
-    if (lied) for (const [k, m, l] of lied[i]) floete(m, t + k * ACHTEL, l * ACHTEL * 0.94, ort ? 0.085 : 0.1);
+    if (lied) for (const [k, m, l] of lied[i]) floete(m, t + k * ACHTEL, l * ACHTEL * 0.94, [0.1, 0.085, 0.075, 0.1][ort]);
     else if (!ort && i % 2) zupf(c + 12, t + 4 * ACHTEL, 0.2, 0.5);
   };
   const planen = () => { if (wann < ac.currentTime) wann = ac.currentTime + 0.05; while (wann < ac.currentTime + 0.7) { spiele(wann, takt++); wann += 6 * ACHTEL; } };
@@ -80,7 +95,7 @@ function klangwerk() {
     pilz: t => { ton('sine', 520, 130, t, 0.13, 0.3); zisch('lowpass', 1600, 300, t, 0.12, 0.3); },
     ende: t => { ton('sine', 170, 45, t, 0.3, 0.5); zisch('lowpass', 1800, 200, t, 0.22, 0.35); [69, 65, 62, 57].forEach((m, k) => ton('triangle', hz(m), hz(m) * 0.985, t + 0.16 + k * 0.17, k === 3 ? 0.7 : 0.24, 0.24)); },
     start: t => [62, 66, 69, 74].forEach((m, k) => ton('triangle', hz(m), hz(m), t + k * 0.075, k === 3 ? 0.5 : 0.18, 0.2)),
-    biom: t => [62, 65, 69, 72, 74, 77, 81].forEach((m, k) => glocke(m, t + k * 0.07, 0.09, effekt)),
+    biom: t => [[62, 66, 69, 74, 78, 81], [62, 65, 69, 72, 74, 77, 81], [69, 72, 76, 79, 81, 84, 88], [50, 51, 55, 57, 62, 63]][ort].forEach((m, k) => glocke(m, t + k * 0.07, 0.09, effekt)),
     sieg: t => [74, 78, 81, 86, 81, 86].forEach((m, k) => ton('triangle', hz(m), hz(m), t + k * 0.11, k === 5 ? 0.7 : 0.16, 0.22))
   };
   const an = () => { try { if (!ac) bauen(); if (ac.state !== 'running') ac.resume(); return true; } catch { return false; } };

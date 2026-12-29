@@ -233,3 +233,4 @@ header{transition:opacity .45s}
 .zockt #intro:not(.geist) button,.zockt #intro:not(.geist) a.knopf{width:auto;margin:0;min-height:46px}
 .zockt #intro:not(.geist) #los{order:2}.zockt #intro:not(.geist) a.knopf{display:inline-flex;order:3;background:var(--papier)}.zockt #intro:not(.geist) #pokal{order:4}.zockt #intro:not(.geist) #zurueck{order:5}
 @media(max-width:640px){.zockt #intro:not(.geist){top:60%}}
+#hud strong,#hud span{text-shadow:0 0 3px #101a33,0 1px 3px #101a33,0 0 8px #101a33}
