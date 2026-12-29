@@ -25,10 +25,15 @@
         </form>
         <button id="los">Spiel starten</button>
         <a class="knopf zwei" href="#projekte">Projekte ansehen</a>
+        <button id="zurueck" class="knopf zwei" hidden>Zurück zur Seite</button>
       </div>
     </div>
     <button id="pokal"><svg viewBox="0 0 16 16" width="20" height="20" aria-hidden="true" shape-rendering="crispEdges"><path fill="currentColor" d="M4 1h8v2h3v4h-2v1h-2v2H9v2h2v2H5v-2h2v-2H5V8H3V7H1V3h3zM3 5v1h1V5zm9 0v1h1V5z"/></svg>Bestenliste</button>
     <div id="hud" hidden><strong id="punkte"></strong><span>Springen: Leertaste oder Tippen</span><button id="stopp">Beenden</button></div>
+    <div id="ton" role="group" aria-label="Lautstärke" hidden>
+      <input id="regler" type="range" min="0" max="100" step="5" aria-label="Lautstärke">
+      <button id="stumm" aria-label="Ton aus" title="Ton an oder aus (M)"><svg viewBox="0 0 16 16" width="22" height="22" aria-hidden="true" shape-rendering="crispEdges"><path fill="currentColor" d="M1 6h3V5h1V4h1V3h2v10H6v-1H5v-1H4v-1H1z"/><path class="an" fill="currentColor" d="M10 6h1v4h-1zM12 4h1v1h1v6h-1v1h-1v-1h1V5h-1z"/><path class="aus" fill="currentColor" d="M10 5h1v1h1v1h1V6h1V5h1v1h-1v1h-1v2h1v1h1v1h-1v-1h-1V9h-1v1h-1v1h-1v-1h1V9h1V7h-1V6h-1z"/></svg></button>
+    </div>
     <div id="formen" role="group" aria-label="Verwandeln" hidden></div>
   </section>
 
@@ -62,6 +67,7 @@
 </dialog>
 <script src="inhalt.js"></script>
 <script src="motive.js"></script>
+<script src="klang.js"></script>
 <script src="spiel.js"></script>
 <script src="bestenliste.js"></script>
 <script src="seite.js"></script>

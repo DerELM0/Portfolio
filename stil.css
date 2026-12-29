@@ -197,3 +197,25 @@ dialog.spielt{width:min(1280px,calc(100% - 24px))}.spielt .buehne{height:calc(10
 @media(max-width:640px){#pokal{top:10px}#intro{top:62px}}
 #intro{align-items:start}#eintrag{width:min(350px,100%)}
 @media(max-width:640px){#intro .foto{align-self:center}#intro .mehr>.knopf,#intro #los{padding-inline:11px;font-size:16px}#intro .knopf{margin-left:5px}}
+
+/* Spielmodus: nur noch das Spiel */
+#zurueck[hidden],#ton[hidden]{display:none}
+header{transition:opacity .45s}
+#intro.geist{pointer-events:none;animation:verblassen .6s ease-out both}
+@keyframes verblassen{to{opacity:0;transform:translateY(-22px)}}
+.zockt{overflow:hidden}.zockt main{padding-top:clamp(560px,calc(100svh - 60px),840px)}
+.zockt header{opacity:0;pointer-events:none}
+.zockt #start{position:fixed;inset:0;height:100vh;height:100dvh;z-index:4}
+.zockt #szene{touch-action:none}
+.zockt #intro.geist{top:calc(60px + clamp(28px,7vh,76px))}
+.zockt #intro:not(.geist){top:50%;left:50%;transform:translate(-50%,-50%);display:block;width:min(480px,calc(100% - 32px));max-height:calc(100% - 24px);overflow:auto;padding:22px 26px 24px;background:var(--tafel);border:4px solid var(--rahmen);border-radius:10px;box-shadow:0 14px 40px rgba(8,10,30,.6)}
+.zockt #intro[hidden]{display:none!important}
+.zockt #intro:not(.geist) .foto,.zockt #intro:not(.geist) h1,.zockt #intro:not(.geist) a.knopf{display:none}
+.zockt #intro:not(.geist) p{margin-top:0}
+#ton{position:absolute;right:var(--rand);top:80px;z-index:2;display:flex;flex-direction:column;align-items:center;gap:6px;width:48px;padding:12px 0 4px;background:var(--tafel);border:3px solid var(--rahmen);border-radius:8px;touch-action:none}
+#regler{writing-mode:vertical-lr;direction:rtl;width:26px;height:118px;margin:0;accent-color:var(--gold);cursor:pointer;touch-action:none}
+#stumm{min-height:40px;width:42px;padding:0;border:0;background:none;box-shadow:none;color:var(--gold)}
+#ton .aus,#ton.leise .an{display:none}#ton.leise .aus{display:inline}
+@media(max-width:640px){.zockt #intro.geist{top:122px}#ton{top:72px}#regler{height:96px}}
+@media(max-height:480px){#ton{top:66px;padding-top:8px}#regler{height:70px}#formen{bottom:4px}#formen button{--k:.6;flex-direction:row;gap:4px;padding:2px 8px;font-size:15px}#formen button[aria-pressed=true]{transform:none}.zockt #intro:not(.geist){left:42%;padding:12px 20px 14px}.zockt #intro:not(.geist) p{margin-bottom:12px}#start>#intro:not(.geist){top:64px}.zockt #start>#intro:not(.geist){top:50%}}
+@media(prefers-reduced-motion:reduce){header{transition:none}#intro.geist{display:none}}

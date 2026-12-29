@@ -81,7 +81,7 @@
   };
   const route = () => {
     const p = D.projekte.find(p => '#projekt-' + p.id === location.hash);
-    if (p) { spiel.stopp(); intro(true); oeffnen(p); } else if (dlg.open) dlg.close();
+    if (p) { raus(); oeffnen(p); } else if (dlg.open) dlg.close();
   };
   dlg.onclose = () => {
     $('dinhalt').replaceChildren(); dlg.classList.remove('spielt');
@@ -110,7 +110,18 @@
     + (D.github ? link(D.github, 'GitHub', 'repo') + link(D.projekte.find(p => p.youtube)?.youtube, 'YouTube', 'youtube') + link(D.projekte.find(p => p.spotify)?.spotify, 'Podcast', 'spotify') : '<span class="offen">GitHub-Profil folgt</span>');
 
   // Spiel im Kopfbereich
+  const klang = klangwerk(), begruessung = $('intro').querySelector('p').textContent, drumherum = document.querySelectorAll('header,main>section:not(#start),footer');
   const intro = an => { $('intro').hidden = !an; $('hud').hidden = $('formen').hidden = an; $('pokal').hidden = !an; $('eintrag').hidden = true; };
+  // Im Spiel füllt die Stadt das ganze Fenster: Foto, Text und Menü blenden aus, der Rest der Seite ist nicht erreichbar
+  const zocken = an => { document.documentElement.classList.toggle('zockt', an); drumherum.forEach(x => x.inert = an); $('ton').hidden = $('zurueck').hidden = !an; };
+  const rein = () => {
+    if (!document.documentElement.classList.contains('zockt')) {
+      const geist = $('intro').cloneNode(true); geist.querySelectorAll('[id]').forEach(x => x.removeAttribute('id')); geist.classList.add('geist'); geist.inert = true; $('start').append(geist); setTimeout(() => geist.remove(), 700);
+      scrollTo({ top: 0, behavior: 'instant' });
+    }
+    zocken(true); intro(false);
+  };
+  const raus = () => { klang.pause(); if (!document.documentElement.classList.contains('zockt')) return; spiel.stopp(); runde++; zocken(false); intro(true); $('intro').querySelector('p').textContent = begruessung; $('los').textContent = 'Spiel starten'; };
   const TIERE = [['stier', 'Stier', 'bricht durch Mauern'], ['vogel', 'Falke', 'fliegt über Dornen'], ['otter', 'Otter', 'schwimmt durch Flüsse'], ['maulwurf', 'Maulwurf', 'gräbt sich unter Banntore']];
   const TIPP = { pilz: 'Über Pilze musst du springen.', mauer: 'Rote Mauern durchbricht der Stier (1).', dorn: 'Über Dornen fliegt der Falke (2).', fluss: 'Unter der Brücke schwimmt nur der Otter durch (3).', bann: 'Unter dem Banntor gräbt sich der Maulwurf durch (4).' };
   $('formen').innerHTML = TIERE.map(([id, name, was], i) => `<button data-form="${id}" aria-pressed="false" title="${name} ${was}"><i></i><span><b>${i + 1}</b> ${name}</span></button>`).join('');
@@ -119,7 +130,8 @@
   const spiel = abendlauf($('szene'), {
     punkte: n => $('punkte').textContent = n + (n === 1 ? ' Kristall' : ' Kristalle'),
     form: f => $('formen').querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', b.dataset.form === f)),
-    ende: (n, grund) => { intro(true); $('intro').querySelector('p').textContent = `${n} ${n === 1 ? 'Kristall' : 'Kristalle'} gesammelt. ${TIPP[grund] || ''} Noch eine Runde?`; $('los').textContent = 'Nochmal spielen'; $('los').focus({ preventScroll: true }); anbieten(n); }
+    klang: n => klang.spiel(n), ort: n => klang.ort(n),
+    ende: (n, grund) => { klang.pause(); intro(true); $('intro').querySelector('p').textContent = `${n} ${n === 1 ? 'Kristall' : 'Kristalle'} gesammelt. ${TIPP[grund] || ''} Noch eine Runde?`; $('los').textContent = 'Nochmal spielen'; $('los').focus({ preventScroll: true }); anbieten(n); }
   });
 
   // Bestenliste: nach einer guten Runde drei Buchstaben eintragen, ansehen über den Pokal
@@ -147,18 +159,25 @@
     const name = $('kuerzel').value, n = +$('eintrag').dataset.punkte, knopf = $('eintrag').querySelector('button'), fehler = rang.pruefen(name);
     $('hinweis').textContent = fehler; if (fehler) return $('kuerzel').focus();
     knopf.disabled = true;
-    try { await rang.eintragen(name, n); neu = { name, punkte: n }; $('eintrag').hidden = true; zeigen(); }
+    try { await rang.eintragen(name, n); neu = { name, punkte: n }; klang.spiel('sieg'); $('eintrag').hidden = true; zeigen(); }
     catch { $('hinweis').textContent = 'Das hat nicht geklappt. Versuch es bitte noch einmal.'; }
     knopf.disabled = false;
   };
-  $('los').onclick = () => { runde++; $('los').blur(); intro(false); spiel.start(); };
-  $('stopp').onclick = () => { spiel.stopp(); intro(true); };
+  $('los').onclick = () => { runde++; $('los').blur(); rein(); klang.start(); spiel.start(); };
+  $('stopp').onclick = $('zurueck').onclick = () => { raus(); $('los').focus({ preventScroll: true }); };
+  const tonbild = () => { const v = Math.round(klang.laut * 100); $('regler').value = v; $('regler').setAttribute('aria-valuetext', v + ' Prozent'); $('ton').classList.toggle('leise', !v); $('stumm').setAttribute('aria-label', v ? 'Ton ausschalten' : 'Ton einschalten'); };
+  $('regler').oninput = ev => { klang.laut = ev.target.value / 100; tonbild(); };
+  $('regler').onpointerup = () => $('regler').blur();
+  $('stumm').onclick = ev => { klang.umschalten(); tonbild(); if (ev.detail) $('stumm').blur(); };
+  tonbild();
   $('szene').onpointerdown = () => spiel.springen();
   addEventListener('keydown', ev => {
-    if (!spiel.laeuft || dlg.open || tafel.open) return;
-    if (['Space', 'ArrowUp', 'KeyW'].includes(ev.code) && ev.target.id !== 'stopp') { ev.preventDefault(); if (!ev.repeat) spiel.springen(); }
+    if (dlg.open || tafel.open || !document.documentElement.classList.contains('zockt')) return;
+    if (ev.code === 'Escape') return $('stopp').click();
+    if (ev.code === 'KeyM' && !ev.repeat && ev.target.id !== 'kuerzel') $('stumm').click();
+    if (!spiel.laeuft) return;
+    if (['Space', 'ArrowUp', 'KeyW'].includes(ev.code) && !['stopp', 'stumm', 'regler'].includes(ev.target.id)) { ev.preventDefault(); if (!ev.repeat) spiel.springen(); }
     const tier = /^(?:Digit|Numpad)([1-4])$/.exec(ev.code); if (tier && !ev.repeat) spiel.verwandeln(TIERE[tier[1] - 1][0]);
-    if (ev.code === 'Escape') $('stopp').click();
   });
   const io = new IntersectionObserver(([x]) => { if (!x.isIntersecting && spiel.laeuft) $('stopp').click(); }); io.observe($('start'));
 

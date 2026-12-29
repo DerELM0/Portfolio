@@ -1,17 +1,18 @@
 // Abendlauf: kleines Laufspiel ohne Bibliotheken vor einer Stadt nach Nightshifter. Läuft im Kopf der Startseite und als eigene Seite.
-function abendlauf(canvas, { ende = () => {}, punkte = () => {}, form: form_ = () => {} } = {}) {
+function abendlauf(canvas, { ende = () => {}, punkte = () => {}, form: form_ = () => {}, klang = () => {}, ort: ort_ = () => {} } = {}) {
   let c = canvas.getContext('2d'), dichte = 1, grenze = 2, traege = 0, uhr = 3;
   let W, H, G, s, t = 0, x = 0, last = 0, raf = 0, laeuft = false;
   let fig, dinge, teile, gesehen, nr, zuletzt, grund, score, naechstes;
-  let himmelbild = null, ruhebild = null, bildart = '';
+  let himmelbild = [], wald = null, ortNr = 0, ortSeit = 9;
+  let ruhebild = null, bildart = '';
   const druide = new Image(); druide.onload = () => { ruhebild = null; if (W) malen(); }; druide.src = 'bilder/figur/druide.png';
 
-  const reset = () => { fig = { y: 0, v: 0, luft: 0, form: 'druide', seit: 0, neu: 0 }; dinge = []; teile = []; gesehen = {}; nr = 0; zuletzt = ''; grund = ''; score = 0; naechstes = 200; x = 0; t = 0; form_('druide'); };
+  const reset = () => { fig = { y: 0, v: 0, luft: 0, form: 'druide', seit: 0, neu: 0 }; dinge = []; teile = []; gesehen = {}; nr = 0; zuletzt = ''; grund = ''; score = 0; naechstes = 200; x = 0; t = 0; ortNr = 0; ortSeit = 9; form_('druide'); };
   const groesse = () => {
     const d = dichte = Math.min(devicePixelRatio || 1, grenze);
     W = canvas.clientWidth; H = canvas.clientHeight; if (!W || !H) return;
     canvas.width = W * d; canvas.height = H * d; c.setTransform(d, 0, 0, d, 0, 0);
-    G = H * 0.84; s = Math.max(0.8, Math.min(1.35, H / 520)); bauen(); malen();
+    G = H * 0.84; s = Math.max(0.8, Math.min(1.35, H / 520)); bauen(); if (laeuft) waldbau(); malen();
   };
   // Stadt nach Nightshifter: Fachwerk, Schindeldächer mit dicken Balken, Bruchstein, Rautenfenster, Marktstände.
   // Alles wird einmal vorgezeichnet und danach nur noch kopiert, damit es beim Laufen flüssig bleibt.
@@ -99,6 +100,65 @@ function abendlauf(canvas, { ende = () => {}, punkte = () => {}, form: form_ = (
     () => { schein(0, -88, 60, '255,176,76', 0.55); rund(-3, -80, 6, 82, 1, '#16203c'); rund(-8, -5, 16, 7, 2, '#26335a'); c.fillStyle = '#3a4a78'; c.fillRect(-2, -80, 1.6, 76); rund(-8, -98, 16, 19, 2, '#ffe08a'); c.fillStyle = '#16203c'; for (const a of [-8, -0.8, 6.4]) c.fillRect(a, -98, 1.7, 19); form('#16203c', [-12, -98], [0, -110], [12, -98]); c.fillRect(-10, -80, 20, 3); },
     () => { for (let k = 0; k < 90; k++) { const w = z(k) * 3.14, q = Math.sqrt(z(k * 3)) * 26; kreis(['#1f5a3c', '#2f7d4b', '#4fa05a'][Math.floor(z(k * 7) * 3)], Math.cos(w) * q * 1.2, -Math.sin(w) * q + 2, 3.8); } for (let k = 0; k < 9; k++) kreis(['#ff8d9b', '#ffd35c'][k % 2], -24 + k * 6, -6 - z(k * 9) * 14, 2); }
   ];
+  // Zweites Biom: der Flüsterwald mit Riesenbäumen, Pilzhäusern, Runensteinen und Leuchtpilzen
+  const LAUB = [['#0d3b39', '#17605099', '#1f7a5c', '#45a873'], ['#0b3340', '#155566', '#1f7480', '#4fb0a4'], ['#2a2458', '#45367f', '#6549a3', '#9a78d0']].map(f => f.map(q => q.slice(0, 7)));
+  const laub = (B, F, n, k0) => { for (const [a, b, r] of B) kreis(F[0], a, b, r); for (let k = 0; k < n; k++) { const [a, b, r] = B[k % B.length], w = z(k * 1.3 + k0) * 6.28, q = Math.sqrt(z(k * 2.9 + k0)) * r, l = (-Math.cos(w) * 0.4 - Math.sin(w)) * q / r * 0.8 + z(k * 7.7) * 0.8 - 0.3; c.save(); c.translate(a + Math.cos(w) * q, b + Math.sin(w) * q); c.rotate(z(k * 5.1) * 3); rund(-4.4, -2.2, 8.8, 4.4, 2.2, F[l > 0.6 ? 3 : l > 0.1 ? 2 : l > -0.4 ? 1 : 0]); c.restore(); } };
+  const stamm = (b, h, F, k, wurzel = 1.1) => {
+    c.save(); c.beginPath(); c.moveTo(-b * wurzel, 6); c.quadraticCurveTo(-b * 0.55, -4, -b * 0.48, -h * 0.3); c.quadraticCurveTo(-b * 0.38, -h * 0.7, -b * 0.55, -h); c.lineTo(b * 0.55, -h); c.quadraticCurveTo(b * 0.36, -h * 0.7, b * 0.48, -h * 0.3); c.quadraticCurveTo(b * 0.55, -4, b * wurzel, 6); c.closePath();
+    c.strokeStyle = F[0]; c.lineWidth = 3; c.stroke(); c.fillStyle = F[1]; c.fill(); c.clip();
+    for (let i = 0; i < h * b / 130; i++) { const a = -b + z(i * 1.9 + k) * 2 * b, y = -z(i * 3.7 + k) * h, l = 14 + z(i * 5 + k) * 34; rund(a, y, 1.6 + z(i) * 2.6, l, 2, a < -b * 0.05 ? F[i % 3 ? 2 : 3] : F[i % 2]); }
+    const g = c.createLinearGradient(-b * 0.5, 0, b * 0.5, 0); g.addColorStop(0, 'rgba(150,255,220,.16)'); g.addColorStop(0.4, 'rgba(0,0,0,0)'); g.addColorStop(1, 'rgba(4,8,30,.55)'); c.fillStyle = g; c.fillRect(-b * 1.2, -h, b * 2.4, h + 8);
+    for (let i = 0; i < b; i++) { const a = -b + z(i * 2.3 + k) * 2 * b; kreis(['#1f7a5c', '#2f9a68', '#155566'][i % 3], a, 3 - z(i * 4 + k) * h * 0.12, 3 + z(i) * 3); } c.restore();
+  };
+  const HOLZ = ['#1a1230', '#3a2a4a', '#5a4260', '#7d5f74'];
+  const ast = (a, b, a2, b2, w) => { for (const [f, d] of [[HOLZ[0], w + 4], [HOLZ[1], w], [HOLZ[2], w * 0.35]]) { c.strokeStyle = f; c.lineWidth = d; c.lineCap = 'round'; c.beginPath(); c.moveTo(a, b); c.quadraticCurveTo((a + a2) / 2, b, a2, b2); c.stroke(); } c.lineCap = 'butt'; };
+  const leuchtpilz = (a, b, g, f = ['#1d8f9c', '#54e0d8', '#d6fffa'], l = '90,240,225') => { schein(a, b - 14 * g, 30 * g, l, 0.5); c.save(); c.translate(a, b); c.scale(g, g); rund(-2.5, -13, 5, 14, 2, '#d8f4ea'); c.fillStyle = f[0]; c.beginPath(); c.ellipse(0, -12, 11, 9, 0, Math.PI, 0); c.fill(); c.fillStyle = f[1]; c.beginPath(); c.ellipse(-1, -12.5, 9, 7, 0, Math.PI, 0); c.fill(); kreis(f[2], -4, -15, 1.5); kreis(f[2], 2, -17, 1.2); c.restore(); };
+  const ranke = (a, b, l, k) => { c.strokeStyle = '#17604f'; c.lineWidth = 1.6; c.beginPath(); c.moveTo(a, b); c.quadraticCurveTo(a + (z(k) - 0.5) * 16, b + l * 0.5, a + (z(k * 3) - 0.5) * 8, b + l); c.stroke(); for (let y = 6; y < l; y += 7) rund(a - 4 + (y % 2) * 4, b + y, 5, 3, 1.5, y % 3 ? '#2a8a66' : '#4ab582'); };
+  const RIESEN = [
+    () => { ast(-4, -120, -56, -176, 11); ast(6, -110, 58, -168, 11); stamm(48, 170, HOLZ, 1); laub([[-56, -186, 38], [58, -180, 38], [0, -212, 46], [-28, -196, 34], [30, -200, 34]], LAUB[0], 620, 1); ranke(-62, -156, 52, 2); ranke(52, -152, 66, 5); ranke(76, -160, 36, 8); schein(0, -64, 30, '255,196,84', 0.55); rund(-10, -82, 20, 30, [10, 10, 3, 3], HOLZ[0]); rund(-7, -79, 14, 25, [7, 7, 2, 2], '#ffc95c'); c.fillStyle = HOLZ[0]; c.fillRect(-0.8, -79, 1.6, 25); c.fillRect(-7, -67, 14, 1.6); for (const [a, b] of [[-20, -36], [22, -52], [18, -28]]) leuchtpilz(a, b, 0.62); },
+    () => { stamm(38, 96, ['#3b2a52', '#c9b8d6', '#e6dcee', '#fff8ff'], 2, 1); schein(0, -110, 100, '196,120,255', 0.3); c.save(); c.beginPath(); c.moveTo(-92, -78); c.bezierCurveTo(-86, -196, 86, -196, 92, -78); c.quadraticCurveTo(0, -58, -92, -78); c.closePath(); c.strokeStyle = '#24123f'; c.lineWidth = 4; c.stroke(); const g = c.createLinearGradient(0, -170, 0, -62); g.addColorStop(0, '#b06be6'); g.addColorStop(0.6, '#7440b4'); g.addColorStop(1, '#46267c'); c.fillStyle = g; c.fill(); c.clip(); for (const [a, b, r] of [[-48, -112, 11], [-8, -142, 14], [40, -118, 12], [70, -92, 7], [-74, -88, 6], [10, -100, 7]]) { kreis('#e8c8ff', a, b, r); kreis('#fff3ff', a - r * 0.25, b - r * 0.25, r * 0.55); } c.restore(); fenster(-24, -52, 15, 17, { bogen: 1 }); tuer(9, 22, 36); laterne(-34, -34); },
+    () => { ast(0, -130, -48, -196, 12); ast(2, -126, 46, -188, 12); ast(0, -84, 40, -112, 7); stamm(58, 184, HOLZ, 7, 1.2); laub([[-50, -204, 40], [48, -198, 42], [0, -222, 40], [44, -118, 18]], LAUB[1], 560, 9); for (let i = 0; i < 9; i++) ranke(-84 + i * 20, -184 + z(i) * 14, 40 + z(i * 5) * 62, i * 7); c.fillStyle = HOLZ[0]; for (const a of [-11, 9]) { c.fillStyle = HOLZ[0]; c.beginPath(); c.ellipse(a, -92, 5.5, 8, 0, 0, 7); c.fill(); kreis('#9dffe0', a, -91, 2.4); } c.strokeStyle = HOLZ[0]; c.lineWidth = 4; c.beginPath(); c.moveTo(-14, -66); c.quadraticCurveTo(0, -56, 14, -68); c.stroke(); },
+    () => { for (const [a, h, k] of [[-50, 104, 1], [50, 96, 2]]) { c.save(); c.translate(a, 0); stein(-15, -h, 30, h + 4, k * 9); schein(0, -h * 0.55, 32, '96,240,210', 0.6); c.strokeStyle = '#c8fff0'; c.lineWidth = 2.6; c.beginPath(); if (k > 1) { c.arc(0, -h * 0.55, 7, 0, 7); c.moveTo(0, -h * 0.55 - 14); c.lineTo(0, -h * 0.55 + 14); } else { c.moveTo(-7, -h * 0.55 + 9); c.lineTo(0, -h * 0.55 - 10); c.lineTo(7, -h * 0.55 + 9); c.moveTo(-7, -h * 0.55 - 2); c.lineTo(7, -h * 0.55 - 2); } c.stroke(); c.restore(); } c.save(); c.translate(0, -104); c.rotate(-0.05); stein(-76, -24, 152, 26, 21); c.restore(); for (let i = 0; i < 40; i++) kreis(['#1f7a5c', '#2f9a68', '#155566'][i % 3], -72 + z(i * 3) * 144, -128 + z(i * 7) * 8, 3 + z(i) * 3); ranke(-30, -104, 34, 4); ranke(18, -104, 50, 6); ranke(30, -104, 26, 9); leuchtpilz(-20, 2, 0.9); leuchtpilz(16, 3, 0.7); }
+  ];
+  const UNTERHOLZ = [
+    () => { for (const [a, g] of [[-22, 1.5], [4, 2.2], [26, 1.2], [38, 0.8]]) leuchtpilz(a, 3, g); },
+    () => { for (let i = 0; i < 13; i++) { const w = -2.9 + i * 0.22, l = 34 + z(i) * 16; c.strokeStyle = ['#17604f', '#23845f', '#0f4a48'][i % 3]; c.lineWidth = 2; c.beginPath(); c.moveTo(0, 4); c.quadraticCurveTo(Math.cos(w) * l * 0.5, Math.sin(w) * l * 1.2, Math.cos(w) * l * 1.2, Math.sin(w) * l * 0.8); c.stroke(); for (let q = 0.25; q < 1; q += 0.1) { const a = 2 * q * (1 - q) * Math.cos(w) * l * 0.5 + q * q * Math.cos(w) * l * 1.2, b = 4 * (1 - q) ** 2 + 2 * q * (1 - q) * Math.sin(w) * l * 1.2 + q * q * Math.sin(w) * l * 0.8; rund(a - 4, b - 1, 9 * (1.1 - q), 3, 1.5, ['#1f7a5c', '#35a572', '#155e55'][i % 3]); } } },
+    () => { stamm(38, 30, HOLZ, 5, 1.2); c.fillStyle = HOLZ[0]; c.beginPath(); c.ellipse(0, -30, 23, 7.5, 0, 0, 7); c.fill(); for (const [r, f] of [[21, '#a98a78'], [15, '#84675f'], [13, '#a98a78'], [7, '#84675f'], [5, '#a98a78']]) { c.fillStyle = f; c.beginPath(); c.ellipse(0, -30.5, r, r * 0.32, 0, 0, 7); c.fill(); } leuchtpilz(24, -12, 0.7); leuchtpilz(-26, 2, 0.9, ['#7440b4', '#c58bff', '#fff3ff'], '190,130,255'); },
+    () => { for (const [a, b, r] of [[-20, 0, 18], [14, 2, 24], [36, 4, 12]]) { c.fillStyle = '#1b2f45'; c.beginPath(); c.ellipse(a, b, r + 2, r * 0.95, 0, Math.PI, 0); c.fill(); c.fillStyle = '#3c5a70'; c.beginPath(); c.ellipse(a - 1, b, r, r * 0.86, 0, Math.PI, 0); c.fill(); c.fillStyle = '#5b8090'; c.beginPath(); c.ellipse(a - r * 0.25, b - r * 0.42, r * 0.5, r * 0.26, -0.3, 0, 7); c.fill(); for (let i = 0; i < 7; i++) kreis(['#1f7a5c', '#35a572'][i % 2], a - r * 0.8 + i * r * 0.26, b - r * 0.6 + Math.abs(i - 3) * 3, 3.4); } }
+  ];
+  const schemen = (k, f, licht) => () => {
+    const b = 13 + z(k) * 15, h = H / s; c.fillStyle = f; c.beginPath(); c.moveTo(-b * 1.5, 40); c.quadraticCurveTo(-b * 0.5, -10, -b * 0.42, -120); c.lineTo(-b * 0.6, -h); c.lineTo(b * 0.6, -h); c.lineTo(b * 0.42, -120); c.quadraticCurveTo(b * 0.5, -10, b * 1.5, 40); c.fill();
+    for (const [q, y] of [[-1, 90 + z(k * 3) * 70], [1, 130 + z(k * 5) * 70]]) { c.strokeStyle = f; c.lineWidth = 6; c.lineCap = 'round'; c.beginPath(); c.moveTo(0, -y); c.quadraticCurveTo(q * 22, -y - 6, q * 44, -y - 40); c.stroke(); for (let i = 0; i < 6; i++) kreis(f, q * (30 + z(i + k) * 30), -y - 34 - z(i * 3 + k) * 26, 12 + z(i * 7) * 8); }
+    for (let i = 0; i < 8; i++) kreis(f, -46 + i * 13, 8 - z(i * k) * 12, 14); if (licht) for (const a of [-4, 3]) kreis(licht, a, -60 - z(k) * 60, 1.4);
+  };
+  const waldbau = () => { wald ||= {
+    riese: RIESEN.map(f => sprite(230, 276, 8, f)), unter: UNTERHOLZ.map(f => sprite(130, 90, 8, f)),
+    weit: [1, 2, 3, 4].map(i => sprite(190, H / s + 40, 40, schemen(i * 7, '#2b7f7c'))), fern: [1, 2, 3, 4].map(i => sprite(190, H / s + 40, 40, schemen(i * 11 + 2, '#175058', '#d9ff9a'))),
+    krone: [1, 2].map(k => sprite(300, 150, 140, () => { laub(Array.from({ length: 9 }, (_, i) => [-128 + i * 32, -8 + z(i * k + 3) * 24, 26 + z(i * 5 + k) * 14]), ['#071f2a', '#0c3138', '#124844', '#1c6655'], 420, k * 5); for (let i = 0; i < 8; i++) ranke(-120 + i * 32 + z(i * k) * 14, 12, 24 + z(i * 9 + k) * 74, i * 3 + k); })),
+    weg: sprite(330, 66, 0, () => { c.fillStyle = '#2a2036'; c.fillRect(-165, -66, 330, 66); for (let i = 0; i < 230; i++) for (const u of [0, 330]) { const a = -165 + z(i * 3.1) * 330 - u + 20, y = -60 + z(i * 5.7) * 58, q = z(i * 1.7); rund(a, y, 5 + q * 15, 2 + q * 3.4, 2, ['#3b2d49', '#4a3954', '#211930', '#5a4660'][i % 4]); } for (let i = 0; i < 9; i++) for (const u of [0, 330]) { const a = -150 + i * 36 - u + z(i * 9) * 14, y = -44 + z(i * 4) * 34; rund(a, y, 20, 8, 4, '#3c5a70'); rund(a + 3, y + 1.2, 11, 2, 1, '#6d92a2'); } for (let i = 0; i < 80; i++) for (const u of [0, 330]) kreis(['#1f7a5c', '#2f9a68', '#45b079', '#176050'][i % 4], -165 + i * 4.125 * 2 - u + 2, -64 + z(i * 3) * 6, 4 + z(i * 7) * 3); }),
+    farn: sprite(260, 40, 12, () => { for (let k = 0; k < 130; k++) { const a = -126 + z(k) * 252, h = 7 + z(k * 3) * 17; form(['#176050', '#23845f', '#0f4a48', '#3bab78'][k % 4], [a - 2, 4], [a + (z(k * 5) - 0.5) * 16, -h], [a + 2, 4]); } for (let k = 0; k < 6; k++) { const a = -112 + z(k * 13) * 224, y = -8 - z(k * 4) * 8; schein(a, y, 9, '120,250,230', 0.5); kreis('#c9fff4', a, y, 1.9); } }),
+    // Übergänge: Riesenstamm in den Wald, Stadtturm zurück in die Stadt. Dahinter wechselt das Bild.
+    tor: [sprite(350, H / s + 40, 70, () => { const h = H / s; c.fillStyle = '#1d1630'; c.fillRect(-17, 0, 34, 70); for (let i = 0; i < 7; i++) rund(-22 + (i % 2) * 6, i * 10, 38, 9, 4, ['#3c5a70', '#4c6f82', '#2f485d'][i % 3]); ast(-30, -170, -128, -236, 20); ast(30, -210, 126, -262, 20); stamm(122, h, HOLZ, 31, 1.05); laub([[-126, -244, 30], [126, -268, 30]], LAUB[0], 200, 3); for (const [a, b, g] of [[-38, -60, 1.1], [-26, -92, 0.8], [36, -76, 1.2], [44, -44, 0.8], [-34, -190, 0.9], [30, -160, 0.8]]) leuchtpilz(a, b, g); ranke(-96, -214, 90, 3); ranke(98, -240, 110, 5); schein(0, -130, 46, '120,250,220', 0.55); c.strokeStyle = '#d2fff2'; c.lineWidth = 3.4; c.beginPath(); c.arc(0, -130, 15, 0.6, 5.6); c.moveTo(0, -152); c.lineTo(0, -104); c.stroke(); }),
+      sprite(350, H / s + 40, 70, () => { const h = H / s; c.fillStyle = '#1f2947'; c.fillRect(-20, 0, 40, 70); for (let i = 0; i < 7; i++) rund(-24 + (i % 2) * 6, i * 10, 42, 9, 3, ['#6d80b8', '#50619a', '#3e4d80'][i % 3]); stein(-64, -h, 128, h + 4, 77); const g = c.createLinearGradient(-64, 0, 64, 0); g.addColorStop(0, 'rgba(20,14,60,.1)'); g.addColorStop(1, 'rgba(14,10,46,.6)'); c.fillStyle = g; c.fillRect(-64, -h, 128, h + 4); for (const y of [-128, -270]) { rund(-72, y, 144, 11, 2, '#8b9bd0'); rund(-72, y + 9, 144, 4, 1, '#3e4d80'); } fenster(-11, -214, 22, 36, { bogen: 1 }); fenster(-11, -360, 22, 36, { bogen: 1 }); tuer(0, 44, 72); laterne(-42, -64); laterne(42, -64); banner(-42, -114, '#c8323f'); banner(42, -114, '#3a58a8'); })]
+  }; };
+  const waldhimmel = () => {
+    const g = c.createLinearGradient(0, 0, 0, H * 0.86); g.addColorStop(0, '#071428'); g.addColorStop(0.35, '#0d3547'); g.addColorStop(0.65, '#1c6c6c'); g.addColorStop(0.88, '#5fb99a'); g.addColorStop(1, '#bff0b4'); c.fillStyle = g; c.fillRect(0, 0, W, H);
+    for (let i = 0; i < 70; i++) { c.globalAlpha = 0.3 + 0.5 * z(i * 13); kreis('#d5fff0', z(i + 0.5) * W, z(i * 3) * H * 0.42, 0.6 + z(i * 7) * 1.2); } c.globalAlpha = 1;
+    const a = W * 0.68, b = H * 0.27, r = Math.min(W * 0.11, H * 0.1); schein(a, b, r * 4.5, '190,255,226', 0.4); schein(a, b, r * 1.8, '220,255,236', 0.5); kreis('#e6ffee', a, b, r); for (const [p, q, m] of [[-0.35, -0.2, 0.2], [0.3, 0.25, 0.26], [0.2, -0.45, 0.12], [-0.3, 0.45, 0.13]]) kreis('#b9e6cf', a + p * r, b + q * r, m * r);
+    for (let i = 0; i < 6; i++) { const u = a + (i - 2.5) * r * 0.9, q = c.createLinearGradient(0, b, 0, H * 0.84); q.addColorStop(0, 'rgba(200,255,226,0)'); q.addColorStop(0.3, 'rgba(200,255,226,.15)'); q.addColorStop(1, 'rgba(200,255,226,0)'); form(q, [u, b], [u + r * 0.4, b], [u + (i - 2.5) * r * 1.5 + r, H * 0.84], [u + (i - 2.5) * r * 1.5 - r * 0.3, H * 0.84]); }
+  };
+  const waldstueck = () => {
+    c.drawImage(himmelbild[1] ||= flaeche(waldhimmel), 0, 0, W, H);
+    reihe(0.1, 86 * s, H * 0.72, (a, y, n) => setze(wald.weit[mod(n * 3, 4)], a, y)); dunst(H * 0.74, 150 * s, '120,220,180');
+    reihe(0.18, 118 * s, H * 0.77, (a, y, n) => setze(wald.fern[mod(n * 5 + (n >> 2), 4)], a, y, 1.12)); dunst(G - 6 * s, 120 * s, '40,130,120');
+    reihe(0.25, 262 * s, 0, (a, y, n) => setze(wald.krone[mod(n, 2)], a, y));
+    reihe(0.4, 236 * s, G - 14 * s, (a, y, n) => setze(wald.riese[mod(n, 4)], a, y));
+    const g = c.createLinearGradient(0, G - 22 * s, 0, G); g.addColorStop(0, '#176050'); g.addColorStop(1, '#0d3b39'); c.fillStyle = g; c.fillRect(0, G - 16 * s, W, 24 * s);
+    reihe(0.55, 148 * s, G - 7 * s, (a, y, n) => setze(wald.unter[[0, 1, 3, 1, 2][mod(n, 5)]], a, y)); reihe(0.8, 250 * s, G + 2 * s, (a, y) => setze(wald.farn, a, y));
+    c.fillStyle = '#0b2a2c'; c.fillRect(0, G + 60 * s, W, H); for (let n = Math.floor(x / (330 * s)); n * 330 * s < x + W; n++) c.drawImage(wald.weg.cv, Math.floor(n * 330 * s - x), G - 2, Math.ceil(330 * s) + 1, 62 * s);
+    const u = c.createLinearGradient(0, G, 0, G + 60 * s); u.addColorStop(0, 'rgba(120,250,210,.12)'); u.addColorStop(0.5, 'rgba(120,250,210,0)'); u.addColorStop(1, 'rgba(4,14,28,.55)'); c.fillStyle = u; c.fillRect(0, G - 2, W, 62 * s); reihe(1, 250 * s, G + 62 * s, (a, y) => setze(wald.farn, a, y, 1.05));
+    for (let i = 0; i < 18; i++) { const a = mod(z(i * 4 + 1) * W + Math.sin(uhr * 0.4 + i) * 30 - x * 0.5, W), b = G - mod(z(i * 6) * 260 + uhr * (8 + z(i) * 12), 270) * s; c.globalAlpha = 0.35 + 0.5 * Math.abs(Math.sin(uhr * 0.8 + i)); schein(a, b, 9 * s, '110,255,230', 0.6); kreis('#d8fff6', a, b, 1.7 * s); } c.globalAlpha = 1;
+  };
   const fern = (k, mauer, dachf, licht) => () => {
     const b = 46 + z(k) * 34, h = 48 + z(k + 9) * 66, kopf = b * (0.65 + z(k + 4) * 0.35), turm = z(k + 2) > 0.66;
     const g = c.createLinearGradient(0, -h - kopf, 0, 20); g.addColorStop(0, mauer[0]); g.addColorStop(1, mauer[1]); c.fillStyle = g; c.fillRect(-b / 2, -h, b, h + 40); c.fillStyle = 'rgba(20,14,60,.22)'; c.fillRect(b * 0.12, -h, b * 0.38, h + 40);
@@ -110,7 +170,7 @@ function abendlauf(canvas, { ende = () => {}, punkte = () => {}, form: form_ = (
   };
   let bau = null, bauart = '';
   const bauen = () => {
-    const k = s.toFixed(3) + dichte; if (k === bauart) return; bauart = k;
+    const k = s.toFixed(3) + dichte; if (k === bauart) return; bauart = k; wald = null;
     bau = {
       haus: HAEUSER.map(f => sprite(236, 262, 6, f)), baum: BAEUME.map(f => sprite(130, 190, 8, f)), kram: KRAM.map(f => sprite(130, 160, 8, f)),
       fern: [1, 2, 3, 4, 5, 6].map(i => sprite(130, 270, 40, fern(i * 7, ['#66508f', '#8a5a94'], ['#54417f', '#43336c'], '#ffd06a'))),
@@ -196,21 +256,29 @@ function abendlauf(canvas, { ende = () => {}, punkte = () => {}, form: form_ = (
     // Berge mit Lichtkante
     for (const [basis, hoch, ab, F] of [[0.66, 0.26, 300, ['#7c4f8c', '#935c90', '#c98599']], [0.68, 0.17, 210, ['#66437f', '#7a4d86', '#a5688f']]]) for (let n = -1; n * ab * s < W + ab * s; n++) { const a = (n + 0.3 + Math.sin(n * 91.7) * 0.08) * ab * s, y = H * basis; const h = H * hoch * (0.6 + z(n * 3 + ab) * 0.4), b = ab * s * 0.95; form(F[1], [a - b, y + 60 * s], [a - b * 0.45, y - h * 0.42], [a - b * 0.3, y - h * 0.5], [a, y - h], [a + b * 0.22, y - h * 0.68], [a + b * 0.36, y - h * 0.62], [a + b, y + 60 * s]); form(F[0], [a - b, y + 60 * s], [a - b * 0.45, y - h * 0.42], [a - b * 0.3, y - h * 0.5], [a, y - h], [a - b * 0.05, y - h * 0.66], [a + b * 0.08, y - h * 0.4], [a - b * 0.06, y + 60 * s]); form(F[2], [a, y - h], [a + b * 0.22, y - h * 0.68], [a + b * 0.12, y - h * 0.7], [a + b * 0.05, y - h * 0.58], [a - b * 0.03, y - h * 0.76]); }
   };
-  const kulisse = () => {
-    c.drawImage(himmelbild, 0, 0, W, H); stadt();
+  const stadtstueck = () => {
+    c.drawImage(himmelbild[0] ||= flaeche(himmelsbild), 0, 0, W, H); stadt();
     c.fillStyle = '#17352c'; c.fillRect(0, G + 60 * s, W, H);
     for (let n = Math.floor(x / (330 * s)); n * 330 * s < x + W; n++) c.drawImage(bau.pflaster.cv, Math.floor(n * 330 * s - x), G - 2, Math.ceil(330 * s) + 1, 62 * s);
     const nass = c.createLinearGradient(0, G, 0, G + 60 * s); nass.addColorStop(0, 'rgba(255,180,90,.16)'); nass.addColorStop(0.5, 'rgba(255,180,90,0)'); nass.addColorStop(1, 'rgba(12,18,44,.55)'); c.fillStyle = nass; c.fillRect(0, G - 2, W, 62 * s);
-    reihe(1, 250 * s, G + 62 * s, (a, y) => setze(bau.gras, a, y, 1.05));
+    reihe(1, 250 * s, G + 62 * s, (a, y) => setze(bau.gras, a, y, 1.05)); if (laeuft) { rauch(); lichter(); }
   };
+  // Stadt und Wald wechseln sich nach fester Strecke ab, die Grenze liegt hinter Stamm oder Turm
+  const strecke = () => 9000 * s, STUECK = [stadtstueck, waldstueck];
+  const kulisse = () => {
+    const l = strecke(), n = Math.floor(x / l), rand = (n + 1) * l - x; if (n % 2 || rand < W + 200 * s) waldbau();
+    if (rand >= W) STUECK[n % 2](); else for (const [a, b, k] of [[0, rand, n], [rand, W, n + 1]]) { c.save(); c.beginPath(); c.rect(a, 0, b - a, H); c.clip(); STUECK[k % 2](); c.restore(); }
+    if (n && !(n % 2 === 0 && !wald)) { waldbau(); setze(wald.tor[(n + 1) % 2], n * l - x, G); } if (rand < W + 160 * s) setze(wald.tor[n % 2], rand, G);
+  };
+  const ortsname = () => { if (ortSeit > 3.4) return; const a = Math.min(1, ortSeit * 2, (3.4 - ortSeit) * 1.6), g = Math.min(58 * s, W * 0.105), oben = H * (W < 700 ? 0.37 : 0.27); c.save(); c.globalAlpha = Math.max(0, a); c.textAlign = 'center'; c.textBaseline = 'middle'; c.font = `700 ${g}px "Grenze Gotisch",Georgia,serif`; c.lineJoin = 'round'; c.lineWidth = g * 0.16; c.strokeStyle = '#141a33'; const w = ortNr % 2 ? 'Der Flüsterwald' : 'Zurück in der Stadt'; c.strokeText(w, W / 2, oben); c.fillStyle = '#ffe9b0'; c.fillText(w, W / 2, oben); c.restore(); };
   const lichter = () => {
     if (laeuft || W >= 1100) for (let i = 0; i < 9; i++) { const a = W * (0.62 + z(i * 8) * 0.36), b = H * (0.03 + z(i * 5 + 1) * 0.3), q = 2 + 3 * Math.abs(Math.sin(uhr * (0.7 + z(i)) + i * 2)); c.fillStyle = '#fff1c4'; c.fillRect(a - q, b - 0.4, 2 * q, 0.8); c.fillRect(a - 0.4, b - q, 0.8, 2 * q); }
     for (let i = 0; i < 16; i++) { const a = mod(z(i * 4) * W + Math.sin(uhr * 0.5 + i) * 26 - x * 0.7, W), b = G - (12 + z(i * 6) * 95) * s + Math.sin(uhr * 0.9 + i * 2) * 9; c.globalAlpha = Math.max(0, Math.sin(uhr * 1.3 + i * 1.9)); schein(a, b, 10 * s, '226,255,130', 0.6); kreis('#f4ffb0', a, b, 1.5 * s); } c.globalAlpha = 1;
   };
   function malen() {
-    const art = [W, H, s, dichte, laeuft].join(); if (art !== bildart) { bildart = art; ruhebild = null; himmelbild = flaeche(himmelsbild); }
-    if (!laeuft) { ruhebild ||= flaeche(() => { kulisse(); vorne(); }); c.drawImage(ruhebild, 0, 0, W, H); rauch(); lichter(); return; }
-    kulisse(); rauch(); lichter(); vorne();
+    const art = [W, H, s, dichte, laeuft].join(); if (art !== bildart) { bildart = art; ruhebild = null; himmelbild = []; }
+    if (!laeuft) { ruhebild ||= flaeche(() => { kulisse(); vorne(); }); c.drawImage(ruhebild, 0, 0, W, H); if (x < strecke() - W) { rauch(); lichter(); } return; }
+    kulisse(); vorne(); ortsname();
   }
   const zeichneDing = d => {
     const a = d.x - x; if (a > W + 200 * s || a + (d.b || 0) < -200 * s) return;
@@ -249,7 +317,7 @@ function abendlauf(canvas, { ende = () => {}, punkte = () => {}, form: form_ = (
     }
   };
   const funken = (n, a, y, F, kraft = 1) => { for (let i = 0; i < n; i++) teile.push({ x: a, y: y + Math.random() * 40 * s, vx: (Math.random() - 0.3) * 520 * s * kraft, vy: (Math.random() - 0.1) * 520 * s * kraft, l: 0.4 + Math.random() * 0.5, f: F[i % F.length], r: (4 + Math.random() * 8) * s }); };
-  const werde = f => { if (fig.form === f) return; fig.form = f; fig.seit = 0; fig.neu = 0.4; if (f !== 'vogel' && fig.y > 0 && !fig.luft) { fig.luft = 1; fig.v = 0; } funken(16, x + figX(), fig.y + 30 * s, ['#8ccf5c', '#4c9a4a', '#e8d9b0']); form_(f); };
+  const werde = f => { if (fig.form === f) return; fig.form = f; fig.seit = 0; fig.neu = 0.4; if (f !== 'vogel' && fig.y > 0 && !fig.luft) { fig.luft = 1; fig.v = 0; } funken(16, x + figX(), fig.y + 30 * s, ['#8ccf5c', '#4c9a4a', '#e8d9b0']); form_(f); klang(f); };
   const setzen = v => {
     const o = x + W + v * 0.9, erste = ['pilz', 'pilz', 'mauer', 'pilz', 'dorn', 'fluss', 'pilz', 'bann'];
     let art = erste[nr++]; while (!art || (nr > erste.length && art === zuletzt && art !== 'pilz')) art = Math.random() < 0.3 ? 'pilz' : ['mauer', 'dorn', 'fluss', 'bann'][Math.floor(Math.random() * 4)];
@@ -271,14 +339,15 @@ function abendlauf(canvas, { ende = () => {}, punkte = () => {}, form: form_ = (
     else if (fig.luft) { fig.v -= 2300 * s * dt; fig.y += fig.v * dt; if (fig.y <= 0) Object.assign(fig, { y: 0, v: 0, luft: 0 }); }
     if (x > naechstes) setzen(v);
     for (const p of teile) { p.vy -= 1400 * s * dt; p.x += p.vx * dt; p.y += p.vy * dt; p.l -= dt; } teile = teile.filter(p => p.l > 0);
-    fig.nass = fig.unten = false; let drin = false; const aus = g => { laeuft = false; grund = g; };
+    const nassWar = fig.nassAlt, untenWar = fig.untenAlt; fig.nass = fig.unten = false; let drin = false; const aus = g => { if (laeuft) klang('ende'); laeuft = false; grund = g; };
+    const hier = Math.floor(fx / strecke()); ortSeit += dt; if (hier !== ortNr) { ortNr = hier; ortSeit = 0; ort_(hier % 2); }
     dinge = dinge.filter(d => {
       const n = Math.abs(d.x - fx), innen = d.b && fx > d.x - 26 * s && fx < d.x + d.b + 26 * s, held = d.b && GEGNER[d.art][0] === fig.form;
-      if (d.art === 'stern' && n < 34 * s && Math.abs(d.y - Math.max(0, fig.y) - 40 * s) < 50 * s) { punkte(++score); return false; }
-      if (d.art === 'pilz' && n < 30 * s * d.g && fig.y < 34 * s * d.g) { if (fig.form !== 'stier') aus('pilz'); else { funken(12, d.x, 0, ['#ff5d73', '#ffe3dc']); return false; } }
+      if (d.art === 'stern' && n < 34 * s && Math.abs(d.y - Math.max(0, fig.y) - 40 * s) < 50 * s) { punkte(++score); klang('kristall'); return false; }
+      if (d.art === 'pilz' && n < 30 * s * d.g && fig.y < 34 * s * d.g) { if (fig.form !== 'stier') aus('pilz'); else { klang('pilz'); funken(12, d.x, 0, ['#ff5d73', '#ffe3dc']); return false; } }
       if (innen) {
         drin = true;
-        if (d.art === 'mauer' && !d.weg) { if (held) { d.weg = true; funken(46, d.x, 20 * s, ['#b5483f', '#8a2f2f', '#d9705c', '#5e2024'], 1.5); } else aus('mauer'); }
+        if (d.art === 'mauer' && !d.weg) { if (held) { d.weg = true; klang('krach'); funken(46, d.x, 20 * s, ['#b5483f', '#8a2f2f', '#d9705c', '#5e2024'], 1.5); } else aus('mauer'); }
         if (d.art === 'dorn' && fig.y < 92 * s && fx > d.x && fx < d.x + d.b) aus('dorn');
         if (d.art === 'fluss' && fx > d.x + 8 * s && fx < d.x + d.b - 8 * s) { if (held && fig.y < 20 * s) { fig.nass = true; fig.y = -30 * s; fig.luft = 0; } else if (fig.y < 6 * s || Math.abs(fx - d.x - d.b / 2) < 62 * s) aus('fluss'); }
         if (d.art === 'bann') { if (held && fig.y < 4 * s) fig.unten = true; else if (Math.abs(fx - d.x - d.b / 2) < 28 * s) aus('bann'); }
@@ -287,13 +356,14 @@ function abendlauf(canvas, { ende = () => {}, punkte = () => {}, form: form_ = (
       if (d.b && !d.fertig && fx > d.x + d.b + 30 * s) { d.fertig = true; if (held) werde('druide'); }
       return d.x + (d.b || 0) > x - 200 * s;
     });
+    if (fig.nass && !nassWar) klang('platsch'); if (fig.unten && !untenWar) klang('graben'); fig.nassAlt = fig.nass; fig.untenAlt = fig.unten;
     if (!fig.nass && fig.y < 0) fig.y = 0;
     if (!drin && fig.form !== 'druide' && fig.seit > 7) werde('druide');
   };
   // Vor dem Spiel bewegen sich nur Rauch, Sterne und Glühwürmchen, höchstens 24-mal pro Sekunde und nur im Blickfeld.
   const ruhig = matchMedia('(prefers-reduced-motion:reduce)').matches; let sichtbar = false;
   const bild = jetzt => {
-    const dt = (jetzt - last) / 1000;
+    const dt = Math.max(0, (jetzt - last) / 1000);
     // Schafft ein Gerät das Spiel nicht flüssig, wird es gröber gezeichnet
     if (laeuft && dichte > 1 && (traege = dt > 0.024 ? traege + 1 : Math.max(0, traege - 1)) > 12) { grenze = 1; groesse(); }
     if (laeuft) { schritt(Math.min(0.033, dt)); uhr += Math.min(0.033, dt); last = jetzt; malen(); if (!laeuft) { ende(score, grund); weiter(); return; } }
@@ -305,8 +375,8 @@ function abendlauf(canvas, { ende = () => {}, punkte = () => {}, form: form_ = (
   const ro = new ResizeObserver(groesse); reset(); ro.observe(canvas); groesse();
   return {
     start() { cancelAnimationFrame(raf); reset(); punkte(0); laeuft = true; last = performance.now(); raf = requestAnimationFrame(bild); },
-    stopp() { cancelAnimationFrame(raf); laeuft = false; reset(); malen(); weiter(); },
-    springen() { if (laeuft && !fig.nass && !fig.unten && fig.form !== 'vogel' && fig.luft < (fig.form === 'druide' ? 2 : 1)) { fig.v = (fig.luft ? 640 : 780) * s; fig.luft++; fig.y += 1; } },
+    stopp() { cancelAnimationFrame(raf); laeuft = false; reset(); ruhebild = null; if (W) malen(); weiter(); },
+    springen() { if (laeuft && !fig.nass && !fig.unten && fig.form !== 'vogel' && fig.luft < (fig.form === 'druide' ? 2 : 1)) { fig.v = (fig.luft ? 640 : 780) * s; klang(fig.luft ? 'sprung2' : 'sprung'); fig.luft++; fig.y += 1; } },
     verwandeln(f) { if (laeuft && !fig.nass && !fig.unten) werde(fig.form === f ? 'druide' : f); },
     get laeuft() { return laeuft; }
   };
