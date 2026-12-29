@@ -29,7 +29,7 @@
 const INHALT = {
   email: 'michael.leibner@web.de',
   github: 'https://github.com/DerELM0',
-  lebenslaufPdf: '',
+  lebenslaufPdf: 'Lebenslauf-Michael-Leibner.pdf',
 
   projekte: [
     {
