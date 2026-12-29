@@ -6,11 +6,19 @@
 //   download  { url, info }  z. B. { url: 'downloads/meinspiel.zip', info: 'Windows, 85 MB' }
 //   repo      Link zum Repository
 //   links     weitere Links: [{ text, url }]
-//   bilder    Screenshots, z. B. ['bilder/meinspiel-1.webp']; das erste ist das Titelbild. Ohne Bilder erscheint das gezeichnete 'motiv'
+//   bilder    Screenshots, z. B. ['bilder/meinspiel-1.webp']; das erste ist das Titelbild. Mit Bildunterschrift:
+//             { src, alt, text }, zwei Handy-Bilder nebeneinander: zusätzlich src2, alt2. Ohne Bilder erscheint das gezeichnete 'motiv'
 //   team      Studio oder Team, mit dem das Projekt entstand
 //   breit     'voll' oder 'doppelt' für eine größere Karte
 //   tags      Schlagwörter auf der Karte
 //   aktuell   true, wenn das Projekt gerade läuft (Filter 'Aktuell')
+//   status    'In Arbeit' oder 'On Hold', erscheint als erstes Schlagwort
+//   ki        true, wenn das Projekt mit KI-Unterstützung entsteht (eigenes Schlagwort)
+//   steam     Link zur Steam-Seite, erscheint als Schlagwort mit Link
+//   itch      Link zur itch.io-Seite, erscheint als Schlagwort mit Link
+//   rolle     Rollen, erscheinen ebenfalls als Schlagwörter
+//   punkte    Liste mit Highlights im Projektfenster
+//   credits   Pflichtangaben im Projektfenster: { text, links: [{ text, url }] }
 //   offen     Was noch fehlt. Zeile löschen, sobald es da ist.
 
 const INHALT = {
@@ -20,7 +28,7 @@ const INHALT = {
 
   projekte: [
     {
-      id: 'industree', titel: 'IndusTree', art: 'Studio und Studium', bilder: ['bilder/industree-1.webp'], breit: 'voll', team: 'Well Done Games', zeit: '2020 bis 2024',
+      id: 'industree', titel: 'IndusTree', art: 'Studio und Studium', bilder: ['bilder/industree-1.webp'], breit: 'voll', team: 'Well Done Games', zeit: 'Start: Sommersemester 2020', status: 'On Hold', steam: 'https://store.steampowered.com/app/2758740/IndusTree/',
       tags: ['Aufbaustrategie', '2,5D', 'Godot'],
       kurz: 'Aufbaustrategie in 2,5D: einen Baum wachsen lassen und schützen.',
       text: 'Man baut einen Baum auf, verwaltet ihn und schützt ihn gegen Umweltfaktoren. Das Spiel begann als Studienprojekt und ging bei Well Done Games weiter. Ich habe das Ressourcensystem konzipiert und in Machinations modelliert, den Technologie-Baum entworfen und umgesetzt, UI-Prototypen gebaut und Blogbeiträge zum Balancing geschrieben.',
@@ -28,7 +36,7 @@ const INHALT = {
       links: [{ text: 'Auf Steam ansehen', url: 'https://store.steampowered.com/app/2758740/IndusTree/' }, { text: 'Projektseite', url: 'https://well-done-games.com/projects/industree' }]
     },
     {
-      id: 'rift-manager', titel: 'Rift Manager', art: 'Eigene Projekte', zeit: 'In Entwicklung', aktuell: true, breit: 'doppelt',
+      id: 'rift-manager', titel: 'Rift Manager', art: 'Eigene Projekte', zeit: 'Start: November 2026', status: 'In Arbeit', ki: true, aktuell: true, breit: 'doppelt',
       bilder: ['bilder/rift-1.webp', 'bilder/rift-2.webp', 'bilder/rift-3.webp', 'bilder/rift-4.webp'],
       tags: ['Management', 'Simulation', 'Godot'],
       kurz: 'Manager-Spiel für LoL-Esport mit erfundenen Teams und Spielern.',
@@ -37,7 +45,7 @@ const INHALT = {
       spielen: 'spiele/rift-simulator/index.html', spielText: 'Match-Simulator starten', repo: 'https://github.com/DerELM0/rift-manager'
     },
     {
-      id: 'darts-roguelike', titel: 'Darts-Roguelike', art: 'Eigene Projekte', bilder: ['bilder/darts-1.webp', 'bilder/darts-2.webp', 'bilder/darts-3.webp'], zeit: 'In Entwicklung', aktuell: true,
+      id: 'darts-roguelike', titel: 'Darts-Roguelike', art: 'Eigene Projekte', bilder: ['bilder/darts-1.webp', 'bilder/darts-2.webp', 'bilder/darts-3.webp'], zeit: 'Start: Oktober 2026', status: 'In Arbeit', ki: true, aktuell: true,
       tags: ['Roguelike', 'RPG', 'Godot'],
       kurz: 'Rollenspiel, in dem Dartwürfe den Kampf entscheiden.',
       text: 'Gekämpft wird mit echten Dartwürfen: Man zielt gegen das Zittern der Hand und lässt im richtigen Moment los. Das getroffene Feld entscheidet über Schaden und Effekte. Jeder Dart ist ein eigener Angriff, und Waffen, Perks und Items verändern die Regeln. Mein aktuelles Solo-Projekt in Godot 4, hier spielbar als früher Wurf-Prototyp.',
@@ -45,25 +53,60 @@ const INHALT = {
       spielen: 'spiele/darts-prototyp/index.html', spielText: 'Wurf-Prototyp spielen'
     },
     {
-      id: 'centipede-roguelike', titel: 'Centipede-Roguelike', art: 'Studio und Studium', motiv: 'centipede', zeit: 'In Entwicklung', team: 'Well Done Games', aktuell: true,
-      tags: ['Roguelike', 'Teamprojekt'],
+      id: 'alltagshelden', titel: 'Alltagshelden', art: 'Eigene Projekte', zeit: 'Start: Dezember 2026', status: 'In Arbeit', ki: true, aktuell: true, breit: 'doppelt',
+      bilder: [
+        { src: 'bilder/alltagshelden-00-cover.webp', alt: 'Titelbild: Wikinger-Held mit Axt neben einem Minotaurus mit Kaffeetasse', text: '' },
+        { src: 'bilder/alltagshelden-01-quests.webp', alt: 'Startseite mit Charakterwerten und dem Wochenboss Montagsmorgen-Minotaurus', text: 'Startseite mit Wochenboss: Jede erledigte Aufgabe zieht dem Wochenboss Leben ab. Schwächen und Resistenzen lenken, worauf man sich in der Woche konzentriert.' },
+        { src: 'bilder/alltagshelden-02-questliste.webp', alt: 'Farbig gruppierte Alltagsaufgaben mit XP, Attribut und Tageslimit', text: 'Questliste: 51 Standard-Quests in sechs Gruppen, bewusst in kleine Schritte zerlegt. Quest-Sets blenden Aufgaben nach Wochentag ein.' },
+        { src: 'bilder/alltagshelden-03-charakter-inventar.webp', alt: 'Charakterfigur mit sichtbar angelegter Ausrüstung, daneben Ausrüstungsliste und Truhen', text: 'Charakter und Inventar: Angelegte Ausrüstung erscheint an der Figur. Die Klasse ergibt sich daraus, welche Attribute man im Alltag trainiert.' },
+        { src: 'bilder/alltagshelden-05-bestiarium.webp', alt: 'Bestiarium mit besiegten Bossen und einer Silhouette für einen unbekannten Boss', text: 'Bestiarium: 14 Wochenbosse und 5 Saison-Bosse. Besiegte Gegner lassen sich stärker und mit besserer Beute erneut fordern.' },
+        { src: 'bilder/alltagshelden-09-truhe.webp', alt: 'Dialog mit einer geöffneten Goldtruhe und den gefundenen Items', text: 'Truhe öffnen: Vorhersehbare Belohnung: Eine Beuteleiste zeigt, wann die nächste Truhe kommt.' },
+        { src: 'bilder/alltagshelden-04-charaktereditor.webp', alt: 'Charaktereditor mit Optionen für Körper, Gesicht, Haare und Bart', text: 'Charaktereditor: Statur, Gesicht, sieben Frisuren, fünf Bart-Optionen und Details wie Kriegsbemalung, mit Live-Vorschau.' },
+        { src: 'bilder/alltagshelden-06-erfolge.webp', alt: 'Übersicht der Erfolge mit Abzeichen, wählbaren Titeln und Vitrine', text: 'Erfolge und Titel: 29 Erfolge schalten Abzeichen in vier Seltenheiten und tragbare Titel frei.' },
+        { src: 'bilder/alltagshelden-07-statistik.webp', alt: 'Statistikseite mit Rang, Kennzahlen und Diagrammen', text: 'Statistik: Rang, Serien, Lieblingsquests und Verteilung nach Kategorie und Wochentag.' },
+        { src: 'bilder/alltagshelden-12-design-pergament.webp', alt: 'Startseite im hellen Design Pergament', text: 'Design „Pergament“: Eines von fünf Designs, hier im hellen Modus.' },
+        { src: 'bilder/alltagshelden-08-einstellungen.webp', alt: 'Einstellungen für Sprache, Design, Farben, Sound und Bosse', text: 'Einstellungen: Deutsch und Englisch, fünf Designs, farbenblind-freundliche Palette, Sound und anpassbare Boss-Schwierigkeit.' },
+        { src: 'bilder/alltagshelden-10-mobil-quests.webp', alt: 'Startseite in der Handy-Ansicht', src2: 'bilder/alltagshelden-11-mobil-charakter.webp', alt2: 'Charakterfigur in der Handy-Ansicht', text: 'Startseite und Charakterseite in der Handy-Ansicht.' }
+      ],
+      tags: ['Habit-RPG', 'Gamification', 'Web-App', 'Prototyp', 'Systemdesign', 'Progression', 'Balancing', 'Loot-System', 'Bossdesign', 'UX/UI', 'Barrierefreiheit'],
+      kurz: 'Das Habit-RPG, in dem der Abwasch dem Boss Schaden macht.',
+      text: [
+        'Alltagshelden ist ein Rollenspiel über den eigenen Alltag. Wer duscht, trainiert, Mails abarbeitet oder zehn Minuten liest, sammelt XP und Ausrüstung und schwächt damit den Boss der Woche, vom Sofagolem bis zur Doomscroll-Hydra.',
+        'Der Kern des Designs ist Motivation ohne Strafe. Ein nicht besiegter Boss entkommt einfach und kehrt später zurück. Das Boss-Leben orientiert sich an der eigenen Leistung der letzten Wochen, und die Schwächen sind über alle Lebensbereiche verteilt. So ist kein Spielstil im Vorteil, auch nicht der sportliche.',
+        'Aus dem Verhalten entsteht der Charakter: Vier Attribute wachsen mit den erledigten Aufgaben und formen eine von elf Klassen. Wer viel liest und lernt, wird eher Zauberer, wer viel trainiert, eher Krieger, und die Beute passt sich an.'
+      ],
+      punkte: [
+        'Core Loop: Quest → XP und Gold → Bossschaden → Beute → stärkere Ausrüstung',
+        '14 Wochenbosse und 5 Saison-Bosse mit Schwächen, Resistenzen und Eigenschaften',
+        'Boss-Leben, das sich an die eigene Leistung anpasst',
+        '11 Klassen, die aus dem Verhalten entstehen',
+        'Umschaltbares Beutesystem: direkte Drops oder Truhen',
+        '13 Ränge, 29 Erfolge, Titel und Abzeichen',
+        'Charaktereditor mit sichtbarer Ausrüstung',
+        'Zweisprachig, fünf Designs, farbenblind-freundliche Palette'
+      ],
+      rolle: ['Idee', 'Game Design', 'Creative Direction'],
+      credits: { text: 'Idee und Game Design: Michael „Elmo“ Leibner. Code, Texte und eigene Grafiken wurden mit KI erstellt (Claude von Anthropic). Icons: Lorc, Delapouite und weitere, game-icons.net, CC BY 3.0, eingefärbt und skaliert.', links: [{ text: 'game-icons.net', url: 'https://game-icons.net/' }, { text: 'CC BY 3.0', url: 'https://creativecommons.org/licenses/by/3.0/' }] },
+      spielen: 'spiele/alltagshelden/index.html', spielText: 'App im Browser ausprobieren'
+    },
+    {
+      id: 'centipede-roguelike', titel: 'Centipede-Roguelike', art: 'Studio und Studium', zeit: '', status: 'In Arbeit', team: 'Well Done Games', aktuell: true,
+      bilder: [
+        { src: 'bilder/centipede-1.webp', alt: 'Entwurf: ein Tausendfüßler aus Knochen kriecht durch einen nächtlichen Wald voller Pilze', text: 'Früher Entwurf, Ausschnitt.' },
+        { src: 'bilder/centipede-2.webp', alt: 'Entwurf des ganzen Spielfelds mit kahlen Bäumen, Pilzen und der Spielfigur am unteren Rand', text: 'Entwurf des ganzen Spielfelds.' },
+        { src: 'bilder/centipede-3.webp', alt: 'Farbpalette mit sechs Farben von Creme über Rosa und Lila bis Dunkelblau', text: 'Die Farbpalette.' }
+      ],
+      tags: ['Roguelike', 'Pixel-Art', 'Teamprojekt'],
       kurz: 'Neues Roguelike vom Team hinter IndusTree.',
       text: 'Ein Roguelike, das wir im Team von Well Done Games privat entwickeln.',
-      offen: ['Worum es im Spiel geht', 'Meine Rolle', 'Screenshots']
+      offen: ['Worum es im Spiel geht', 'Meine Rolle', 'Startdatum']
     },
     {
-      id: 'fantasy-buch', titel: 'Fantasy-Buch', art: 'Eigene Projekte', motiv: 'buch', zeit: 'In Arbeit', aktuell: true,
+      id: 'fantasy-buch', titel: 'Buch der Zeit', art: 'Eigene Projekte', motiv: 'buch', zeit: 'Fantasy-Buch, Arbeitstitel', status: 'In Arbeit', aktuell: true,
       tags: ['Fantasy', 'Schreiben'],
       kurz: 'Ich schreibe an einem eigenen Fantasy-Buch.',
-      text: 'Neben Spielen erzähle ich Geschichten auch auf Papier und arbeite an einem eigenen Fantasy-Buch.',
-      rolle: ['Autor'], offen: ['Titel', 'Worum es geht', 'Cover oder Leseprobe']
-    },
-    {
-      id: 'alltagshelden', titel: 'Alltagshelden', art: 'Eigene Projekte', motiv: 'helden', zeit: 'In Entwicklung', aktuell: true,
-      tags: ['App'],
-      kurz: 'Eine App, an der ich gerade arbeite.',
-      text: 'Alltagshelden ist eine App und eines meiner aktuellen Projekte.',
-      offen: ['Was die App macht', 'Meine Rolle', 'Screenshots']
+      text: 'Neben Spielen erzähle ich Geschichten auch auf Papier und arbeite an einem eigenen Fantasy-Buch. „Buch der Zeit“ ist der Arbeitstitel.',
+      rolle: ['Autor'], offen: ['Worum es geht', 'Startdatum', 'Leseprobe']
     },
     {
       id: 'nightshifter', titel: 'Nightshifter', art: 'Studio und Studium', bilder: ['bilder/nightshifter-1.webp', 'bilder/nightshifter-2.webp', 'bilder/nightshifter-3.webp', 'bilder/nightshifter-4.webp', 'bilder/nightshifter-5.webp'], team: 'Well Done Games', zeit: '2018 bis 2020, Abschlussprojekt',
@@ -71,6 +114,7 @@ const INHALT = {
       kurz: 'Am Tag vorbereiten, in der Nacht gegen Monsterhorden bestehen.',
       text: 'Als Eislyn hat man nur eine Nacht, um ein Dorf von einem Fluch zu befreien, und diese Nacht wiederholt sich immer wieder. Am Tag bereitet man sich mit Quests und Crafting vor, in der Nacht verteidigt man sich gegen Gegnerhorden. First-Person-Survival-Action-Adventure mit Pixel-Art-Texturen, entwickelt in Unity als Abschlussprojekt im Bachelor.',
       rolle: ['Game Design', 'Level Design', 'Narrative Design', '3D-Art'],
+      itch: 'https://lexusinator.itch.io/nightshifter',
       download: { url: 'https://lexusinator.itch.io/nightshifter', info: 'Windows und macOS, 208 MB' },
       links: [{ text: 'Projektseite', url: 'https://well-done-games.com/projects/nightshifter' }]
     },
@@ -80,7 +124,7 @@ const INHALT = {
       kurz: 'Platformer, in dem jeder Sturz Fortschritt kostet.',
       text: 'Mit einer ungewöhnlichen Sprungmechanik klettert man als Pflanze durch einen Baum-Dungeon nach oben. Wer herunterfällt, verliert seinen Fortschritt. Inspiriert von Jump King und Super Mario Odyssey, entstanden beim Global Game Jam an der Uni Bayreuth.',
       rolle: ['Art', 'UI'],
-      extern: 'https://welldonegames.itch.io/uproot'
+      itch: 'https://welldonegames.itch.io/uproot', extern: 'https://welldonegames.itch.io/uproot'
     },
     {
       id: 'little-adventures', titel: 'Little Adventures in Space', art: 'Game Jams', bilder: ['bilder/space-2.webp', 'bilder/space-1.webp', 'bilder/space-3.webp', 'bilder/space-4.webp'], team: 'Well Done Games', zeit: 'Global Game Jam 2018',
@@ -88,6 +132,7 @@ const INHALT = {
       kurz: 'Ein Mädchen sucht den Weg aus einem Raumschiff. 1. Platz Narration.',
       text: 'Ein kleines Mädchen wurde von Aliens entführt und sucht einen Ausweg aus dem Raumschiff. Das Spiel war als Platformer geplant und wurde im Lauf des Jams zu einem erzählerischen Walking-Simulator mit Voice Acting. Dafür gab es den 1. Platz für Narration und den 3. Platz für 3D-Art.',
       rolle: ['Game Design', 'Narrative Design', 'Level Design', 'Voice Acting'],
+      itch: 'https://lexusinator.itch.io/little-adventures-in-space',
       download: { url: 'https://lexusinator.itch.io/little-adventures-in-space', info: 'Windows, 149 MB' }
     },
     {

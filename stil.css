@@ -45,7 +45,7 @@ h1{font-size:clamp(34px,5vw,52px)}
 .cover img,.cover svg{display:block;width:100%;height:100%;object-fit:cover;transition:transform .35s}
 .karte:hover img,.karte:hover svg{transform:scale(1.04)}
 .karte h3{font-size:20px;margin:18px 0 6px}
-.zeit{font-size:15px;color:#ffc08f;font-weight:600}.name{font-size:20px;font-weight:600;margin-top:8px}.rolle{margin-top:16px!important}
+.zeit{font-size:15px;color:#ffc08f;font-weight:600}.name{font-size:20px;font-weight:600;margin-top:8px}
 .karte p{color:#e9cfdb}
 .karte small{margin-top:8px;font-size:15px;font-weight:700;color:var(--mint)}
 
@@ -111,3 +111,18 @@ footer a{display:inline-flex;align-items:center;min-height:44px;margin-right:18p
 .tags{display:flex;flex-wrap:wrap;gap:6px;list-style:none;margin:12px 0 0;padding:0}
 .tags li{padding:3px 11px;border-radius:14px;background:var(--pflaume);color:#ffd9c9;font-size:14px;font-weight:600}
 @media(max-width:860px){.karte.doppelt{grid-column:auto}}
+
+.karte{position:relative}.karte h3 a{color:inherit;text-decoration:none}.karte h3 a::after{content:"";position:absolute;inset:0;border-radius:18px}
+.karte h3 a:focus-visible{outline:0;box-shadow:none}.karte h3 a:focus-visible::after{outline:3px solid var(--mint);outline-offset:4px}
+.tags .laeuft{background:var(--mint);color:var(--nacht)}.tags .pause{background:var(--licht);color:var(--nacht)}
+.tags .ki{background:var(--rosa);color:var(--nacht)}
+.tags .ziel{padding:0;background:var(--koralle)}.ziel a{position:relative;z-index:1;display:block;padding:3px 11px;border-radius:14px;color:var(--nacht);text-decoration:underline;text-underline-offset:2px}
+.ziel a::after{content:"";position:absolute;inset:-9px -3px}.ziel a:hover{background:var(--licht)}
+.meins{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;margin-top:10px;font-size:14px;font-weight:600}.meins .tags{margin:0}
+.tags .rolle{background:none;color:inherit;box-shadow:inset 0 0 0 1.5px currentColor}
+.text .laeuft,.text .pause,.text .ki{box-shadow:inset 0 0 0 1.5px var(--nacht)}
+.text p+p{margin-top:12px}.punkte{max-width:62ch;margin:18px 0 0;padding-left:20px}.punkte li{margin:4px 0}
+.credits{margin-top:26px!important;font-size:15px}.credits a{color:#8a1f4d}
+.unter{padding:12px clamp(18px,4vw,40px) 0;font-size:15px}.unter:empty{display:none}
+.ganz{height:min(62vw,560px,56vh)}.ganz>img{object-fit:contain}
+.paar{display:flex;justify-content:center;gap:16px;padding:12px}.paar>img{width:auto;min-width:0;max-width:calc(50% - 8px)}

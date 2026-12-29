@@ -3,11 +3,19 @@
   const e = t => String(t).replace(/[&<>"']/g, z => `&#${z.charCodeAt(0)};`);
   const D = INHALT;
 
-  const bild = (p, breit) => p.bilder ? `<img src="${e(p.bilder[0])}" alt="Bild aus ${e(p.titel)}">` : breit ? MOTIVE[p.motiv].replace('slice', 'meet') : MOTIVE[p.motiv];
+  const bilder = p => (p.bilder || []).map(b => typeof b === 'string' ? { src: b, alt: `Bild aus ${p.titel}` } : b);
+  const foto = b => `<img src="${e(b.src)}" alt="${e(b.alt)}">` + (b.src2 ? `<img src="${e(b.src2)}" alt="${e(b.alt2)}">` : '');
+  const bild = (p, breit) => p.bilder ? foto(bilder(p)[0]) : breit ? MOTIVE[p.motiv].replace('slice', 'meet') : MOTIVE[p.motiv];
   const spielbar = p => p.spielen || p.extern || p.download;
   const angebot = p => [p.spielen && 'Im Browser spielbar', p.extern && 'Im Browser spielbar', p.download && 'Download', p.repo && 'Repository'].filter(Boolean).join(', ');
 
-  const tags = p => p.tags ? `<ul class="tags">${p.tags.map(t => `<li>${e(t)}</li>`).join('')}</ul>` : '';
+  // Schlagwörter: Status, Plattform (mit Link), KI, Thema und Rolle. Auf der Karte höchstens vier Themen.
+  const tags = (p, alle) => {
+    const li = (t, art = '') => `<li class="${art}">${t}</li>`;
+    const ziel = (url, t) => url ? li(`<a href="${e(url)}" target="_blank" rel="noopener" aria-label="${e(p.titel)} auf ${t}">${t}</a>`, 'ziel') : '';
+    const eins = [p.status && li(e(p.status), p.aktuell ? 'laeuft' : 'pause'), ziel(p.steam, 'Steam'), ziel(p.itch, 'itch.io'), p.ki && li('Mit KI-Unterstützung', 'ki'), ...(p.tags || []).slice(0, alle ? 99 : 4).map(t => li(e(t)))].filter(Boolean).join('');
+    return `<ul class="tags">${eins}</ul>${p.rolle ? `<div class="meins"><span>Meine Rolle</span><ul class="tags">${p.rolle.map(t => li(e(t), 'rolle')).join('')}</ul></div>` : ''}`;
+  };
 
   // Galerie mit Filter
   let filter = 'Alle';
@@ -15,8 +23,8 @@
     const arten = ['Alle', 'Aktuell', 'Spielbar', ...new Set(D.projekte.map(p => p.art))];
     $('filter').innerHTML = arten.map(a => `<button aria-pressed="${a === filter}">${e(a)}</button>`).join('');
     $('galerie').innerHTML = D.projekte.filter(p => filter === 'Alle' || p.art === filter || filter === 'Spielbar' && spielbar(p) || filter === 'Aktuell' && p.aktuell).map(p =>
-      `<a class="karte ${filter === 'Alle' && p.breit || ''}" href="#projekt-${e(p.id)}"><div class="cover">${bild(p, p.breit)}</div>
-       <h3>${e(p.titel)}</h3><span class="zeit">${e(p.zeit)}</span><p>${e(p.kurz)}</p>${tags(p)}${angebot(p) ? `<small>${e(angebot(p))}</small>` : ''}</a>`).join('');
+      `<article class="karte ${filter === 'Alle' && p.breit || ''}"><div class="cover">${bild(p, p.breit)}</div>
+       <h3><a href="#projekt-${e(p.id)}">${e(p.titel)}</a></h3>${p.zeit ? `<span class="zeit">${e(p.zeit)}</span>` : ""}<p>${e(p.kurz)}</p>${tags(p)}${angebot(p) ? `<small>${e(angebot(p))}</small>` : ''}</article>`).join('');
   };
   $('filter').onclick = ev => {
     const b = ev.target.closest('button'); if (!b) return;
@@ -28,24 +36,25 @@
   const dlg = $('detail');
   const link = (url, text, art = 'zwei') => url ? `<a class="knopf ${art}" href="${e(url)}" target="_blank" rel="noopener">${e(text)}</a>` : '';
   const oeffnen = p => {
-    $('dinhalt').innerHTML = `<button class="zu">Schließen</button><div class="buehne">${bild(p, true)}</div>${p.bilder?.length > 1 ? `<div class="reihe">${p.bilder.map((b, i) => `<button aria-label="Bild ${i + 1} zeigen" aria-pressed="${!i}"><img src="${e(b)}" alt=""></button>`).join('')}</div>` : ''}<div class="text">
-      <h2 id="dtitel">${e(p.titel)}</h2><p class="technik">${e([p.zeit, p.team].filter(Boolean).join(', '))}</p><p>${e(p.text || p.kurz)}</p>${tags(p)}
-      ${p.rolle ? `<p class="rolle"><strong>Meine Rolle:</strong> ${e(p.rolle.join(', '))}</p>` : ''}
+    $('dinhalt').innerHTML = `<button class="zu">Schließen</button><div class="buehne">${bild(p, true)}</div><p class="unter" aria-live="polite">${e(bilder(p)[0]?.text || '')}</p>${p.bilder?.length > 1 ? `<div class="reihe">${bilder(p).map((b, i) => `<button aria-label="Bild ${i + 1} zeigen" aria-pressed="${!i}"><img src="${e(b.src)}" alt="" width="112" height="63" loading="lazy"></button>`).join('')}</div>` : ''}<div class="text">
+      <h2 id="dtitel">${e(p.titel)}</h2><p class="technik">${e([p.zeit, p.team].filter(Boolean).join(', '))}</p>${[].concat(p.text || p.kurz).map(t => `<p>${e(t)}</p>`).join('')}${p.punkte ? `<ul class="punkte">${p.punkte.map(t => `<li>${e(t)}</li>`).join('')}</ul>` : ''}${tags(p, true)}
       <div class="aktionen">${p.spielen ? '<button class="spielen">' + e(p.spielText || 'Jetzt spielen') + '</button>' : ''}
         ${link(p.extern, 'Im Browser spielen', '')}${link(p.download?.url, 'Herunterladen' + (p.download?.info ? ` (${p.download.info})` : ''), '')}${link(p.repo, 'Repository ansehen', '')}${(p.links || []).map(l => link(l.url, l.text)).join('')}</div>
-      ${p.offen ? `<div class="fehlt"><strong>Folgt noch:</strong><ul>${p.offen.map(o => `<li class="offen">${e(o)}</li>`).join('')}</ul></div>` : ''}</div>`;
+      ${p.offen ? `<div class="fehlt"><strong>Folgt noch:</strong><ul>${p.offen.map(o => `<li class="offen">${e(o)}</li>`).join('')}</ul></div>` : ''}${p.credits ? `<p class="credits"><strong>Credits:</strong> ${e(p.credits.text)} ${p.credits.links.map(l => `<a href="${e(l.url)}" target="_blank" rel="noopener">${e(l.text)}</a>`).join(', ')}</p>` : ''}</div>`;
     $('dinhalt').querySelector('.zu').onclick = () => dlg.close();
     const reihe = $('dinhalt').querySelector('.reihe');
     if (reihe) reihe.onclick = ev => {
       const b = ev.target.closest('button'); if (!b) return;
       reihe.querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x === b));
-      $('dinhalt').querySelector('.buehne img').src = b.firstChild.src;
+      const i = [...reihe.children].indexOf(b), f = bilder(p)[i], buehne = $('dinhalt').querySelector('.buehne');
+      buehne.innerHTML = foto(f); buehne.classList.toggle('ganz', i > 0); buehne.classList.toggle('paar', !!f.src2);
+      $('dinhalt').querySelector('.unter').textContent = f.text || '';
     };
     const s = $('dinhalt').querySelector('.spielen');
     if (s) s.onclick = () => {
       const f = document.createElement('iframe');
       f.src = p.spielen; f.title = p.titel; f.allow = 'fullscreen; gamepad; autoplay';
-      $('dinhalt').querySelector('.buehne').replaceChildren(f); s.remove(); reihe?.remove(); dlg.classList.add('spielt'); dlg.scrollTop = 0; f.onload = () => f.focus();
+      const bu = $('dinhalt').querySelector('.buehne'); bu.className = 'buehne'; bu.replaceChildren(f); $('dinhalt').querySelector('.unter').remove(); s.remove(); reihe?.remove(); dlg.classList.add('spielt'); dlg.scrollTop = 0; f.onload = () => f.focus();
     };
     if (!dlg.open) dlg.showModal();
   };
